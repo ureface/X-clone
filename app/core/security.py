@@ -29,7 +29,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     encoded_jwt = jwt.encode(
         to_encode,
         settings.SECRET_KEY,
-        algorithm=settings.ALGORITHMS
+        algorithm=settings.ALGORITHMS[0]
     )
 
     return encoded_jwt
@@ -39,7 +39,7 @@ def decode_access_token(token: str) -> Optional[str]:
       payload = jwt.decode(
           token,
           settings.SECRET_KEY,
-          algorithms=[settings.ALGORITHMS]
+          algorithms=settings.ALGORITHMS
       )
 
       user_id: str = payload.get("sub")
