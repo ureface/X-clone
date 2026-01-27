@@ -18,7 +18,7 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
-    likes = relationship("Likes", back_populates="user", cascade="all, delete-orphan")
+    likes = relationship("Like", back_populates="user", cascade="all, delete-orphan")
 
     following = relationship(
         "Follow",
@@ -29,7 +29,7 @@ class User(Base):
 
     followers = relationship(
         "Follow",
-        foreign_key="Follow.follower_id",
-        back_populates="followe",
+        foreign_keys="Follow.follower_id",
+        back_populates="followed",
         cascade="all, delete-orphan"
     )
