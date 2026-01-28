@@ -1,0 +1,27 @@
+class UserBase(BaseModel):
+
+    email: EmairStr
+    username: str = Field(..., min_length=3, max_length=50)
+    full_name: Optional[str] = None
+    bio: Optional[str] = Field(None, max_length=160)
+
+class UserCreate(UserBase):
+    password: str = Filed(..., min_length=8)
+
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    bio: Optional[str] = Field(None, max_length=160)
+    password: Optional[str] Field(None, min_length=8)
+
+class UserResponse(UserBase):
+    id: int
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class UserProfile(UserResponse):
+    followers_count: int = 0
+    following_count: int = 0
+    posts_count: int = 0
