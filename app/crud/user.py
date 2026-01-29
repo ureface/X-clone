@@ -1,0 +1,70 @@
+from typing import Optional
+from sqlalchemy.orm import Session
+from sqlalchemy import or_, func
+
+from app.models.user import User
+from app.models.post import Post
+from app.models.follow import Follow
+from app.schemas.user import UserCreate, UserUpdate
+from app.core.security import get_password_hash
+
+
+from app.core.security import get_password_hash
+from app.schemas.user import UserCreate
+def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
+    return db.query(User).filter(User.id == user_id).first()
+
+def get_user_by_email(db: Session, email: str) -> Optional[User]:
+    return db.query(User).filter(User.email == email).first()
+
+def get_user_by_username(db: Session, username: str) -> Optional[User]:
+    return db.query(User).filter(User.username == username).first()
+
+def get_user_by_email_or_username(db: Session, identifier: str) -> Optional[User]:
+    return db.query(User).filter(or_(User.email == identifier, User.username == identifier)).first()
+
+def create_user(db: Session, user: UserCreate) -> User:
+    hashed_password = get_password_hash(user.password)
+
+    db_user = User(
+        email=user.email,
+        username=user.username,
+        hashed_password=hashed_password,
+        full_name=user.full_name,
+        bio=user.bio
+    )
+
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user
+
+def update_user(db: Session, user_id: int, user_update: UserUpdate) -> Optional[User]:
+    db_user = get_user_by_id(db, user_id)
+    if not db_user:
+        return None
+
+    update_data = user_update.model_dump(exclude_unset=True)
+
+    if "password" in update_data:
+        update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
+
+    for field, value in update_data.items():
+        setattr(db_user, field, value)
+
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user
+
+def get_user_stats(db: Session, user_id: int) -> dict:
+    followers_count = db.query(Follow).filter(Follow.followed_id == user_id).count()
+    following_count = db.query(Follow).filter(Follow.follower_id == user_id).count()
+    posts_count = db.query(Post).filter(Post.author_id == user_id).count()
+
+    return {
+        "followers_count": followers_count,
+        "following_count": following_count,
+        "posts_count": posts_count
+    }
