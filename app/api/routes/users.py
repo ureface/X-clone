@@ -1,0 +1,74 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.api.dependencies import get_current_user
+from app.schemas.user import UserResponse, UserUpdate, UserProfile
+from app.crud import user as user_crud
+from app.models.user import User
+from app.utils.exceptions import NotFoundException
+
+
+router = APIRouter()
+
+@router.get("/me", response_model=UserProfile)
+def get_current_user_profile(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    stats = user_crud.get_user_stats(db, current_user.id)
+
+    user_dict={
+        "id": current_user.id,
+        "email": current_user.email,
+        "username": current_user.username,
+        "full_name": current_user.full_name,
+        "bio": current_user.bio,
+        "is_active": current_user.is_active,
+        "created_at": current_user.created_at,
+        "followers_count": stats["followers_count"],
+        "following_count": stats["following_count"],
+        "posts_count": stats["posts_count"]
+    }
+
+    return user_dict
+
+@router.get("/{username}", response_model=UserProfile)
+def get_user_by_username(
+    username: str,
+    db: Session = Depends(get_db)
+):
+    user = user_crud.get_user_by_username(db, username)
+
+    if not user:
+        raise NotFoundException("User")
+
+    stats = user_crud.get_user_stats(db, user.id)
+
+    user_dict={
+        "id": user.id,
+        "email": user.id,
+        "username": user.username,
+        "full_name": user.full_name,
+        "bio": user.bio,
+        "is_active": user.is_active,
+        "created_at": user.created_at,
+        "followers_count": stats["followers_count"],
+        "following_count": stats["following_count"],
+        "posts_count": stats["posts_count"]
+    }
+
+    return user_dict
+
+@router.patch("/me", response_model=UserProfile)
+def update_current_user(
+    user_update: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    updated_user = user_crud.update_user(db, current_user.id, user_update)
+
+    if not updated_user:
+        raise NotFoundException("User")
+
+    return updated_user
