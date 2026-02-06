@@ -5,7 +5,7 @@ from app.models.follow import Follow
 from app.models.user import User
 
 
-def followe_user(db: Session, follower_id: int, followed_id: int) -> Optional[Follow]:
+def follow_user(db: Session, follower_id: int, followed_id: int) -> Optional[Follow]:
     existing_follow = db.query(Follow).filter(
         Follow.follower_id == follower_id,
         Follow.followed_id == followed_id
