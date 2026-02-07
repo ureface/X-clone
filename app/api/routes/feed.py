@@ -1,0 +1,54 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from typing import List
+
+from app.core.database import get_db
+from app.api.dependencies import get_current_user
+from app.crud import like as like_crud
+from app.crud import post as post_crud
+from app.schemas.post import PostResponse
+from app.models.user import User
+from app.models.post import Post
+from app.models.follow import Follow
+from app.utils.exceptions import NotFoundException
+
+
+router = APIRouter()
+
+@router.get("/", response_model=List[PostResponse])
+def get_feed(
+    skip: int = 0,
+    limit: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    following_ids = db.query(Follow.followed_id)\
+    .filter(Follow.follower_id == current_user.id)\
+    .all()
+
+    following_ids = [fid[0] for fid in following_ids]
+    if not following_ids:
+        return []
+
+    posts = db.query(Post)\
+    .filter(Post.author_id.in_(following_ids))\
+    .offset(skip)\
+    .limit(limit)\
+    .all()
+
+    response = []
+    for post in posts:
+        like_count = post_crud.get_post_like_count(db, post.id)
+        is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+
+        response.append({
+            "id": post.id,
+            "content": post.content,
+            "author_id": post.author_id,
+            "author": post.author,
+            "likes_count": like_count,
+            "created_at": post.created_at,
+            "is_liked": is_liked
+        })
+
+    return response
