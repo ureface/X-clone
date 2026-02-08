@@ -1,0 +1,54 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes import auth, feed, follows, likes, posts, users
+
+app = FastAPI(
+    title="X Clone API",
+    description="A social media API built with FastAPI",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(
+    users.router,
+    prefix="/api/users",
+    tags=["Users"]
+)
+
+app.include_router(
+    follows.router,
+    prefix="/api/follows",
+    tags=["Follows"]
+)
+
+app.include_router(
+    feed.router,
+    prefix="/api/feed",
+    tags=["Feed"]
+)
+
+app.include_router(
+    likes.router,
+    prefix="/api",
+    tags=["Likes"]
+)
+
+@app.get("/")
+def root():
+    return {
+        "message": "Welcome to X Clone API",
+        "docs": "/docs",
+        "redoc": "/redoc"
+    }
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
