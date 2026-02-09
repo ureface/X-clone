@@ -47,7 +47,7 @@ def get_user_by_username(
 
     user_dict={
         "id": user.id,
-        "email": user.id,
+        "email": user.email,
         "username": user.username,
         "full_name": user.full_name,
         "bio": user.bio,

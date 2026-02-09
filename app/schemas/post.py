@@ -14,7 +14,7 @@ class PostResponse(PostBase):
     id: int
     author_id: int
     author: UserResponse
-    like_count: int = 0
+    likes_count: int = 0
     created_at: datetime
     is_liked: bool = False
 

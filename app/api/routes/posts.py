@@ -7,12 +7,13 @@ from app.api.dependencies import get_current_user, get_current_user_optional
 from app.schemas.post import PostCreate, PostResponse
 from app.schemas.user import UserResponse
 from app.crud import post as post_crud
+from app.crud import user  as user_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException, ForbiddenException
 
 router = APIRouter()
 
-@router.get("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 def create_post(
     post_data: PostCreate,
     current_user: User = Depends(get_current_user),
@@ -66,11 +67,11 @@ def get_user_posts(
     current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
-    user = post_crud.get_user_by_username(db, username)
+    user = user_crud.get_user_by_username(db, username)
     if not user:
         raise NotFoundException("User")
 
-    posts = post_crud.get_posts_by_user(db, user.id, skip, limit)
+    posts = user_crud.get_posts_by_user_id(db, user.id, skip, limit)
 
     response = []
 

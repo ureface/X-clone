@@ -24,10 +24,17 @@ app.include_router(
 )
 
 app.include_router(
+    posts.router,
+    prefix="/api/posts",
+    tags=["Posts"]
+)
+
+app.include_router(
     follows.router,
     prefix="/api/follows",
     tags=["Follows"]
 )
+
 
 app.include_router(
     feed.router,

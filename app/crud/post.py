@@ -23,7 +23,7 @@ def create_post(db: Session, post: PostCreate, author_id: int) -> Post:
 def get_post_by_id(db: Session, post_id: int) -> Optional[Post]:
     return db.query(Post).filter(Post.id == post_id).first()
 
-def get_post_by_user(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> List[Post]:
+def get_posts_by_user(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> List[Post]:
     return db.query(Post).filter(Post.author_id == user_id).order_by(desc(Post.created_at)).offset(skip).limit(limit).all()
 
 def delete_post(db: Session, post_id: int, user_id: int) -> bool:

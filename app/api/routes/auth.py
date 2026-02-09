@@ -32,7 +32,7 @@ def register(
 
 @router.post("/login", response_model=Token)
 def login(
-    login_data = LoginRequest,
+    login_data: LoginRequest,
     db: Session = Depends(get_db)
 ):
     user = user_crud.get_user_by_email_or_username(db, login_data.email_or_username)
@@ -40,7 +40,7 @@ def login(
     if not user:
         raise InvalidCredentialsException()
 
-    if not verify_password(login_data.password, user.hased_password):
+    if not verify_password(login_data.password, user.hashed_password):
         raise InvalidCredentialsException()
 
     if not user.is_active:
