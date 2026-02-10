@@ -71,7 +71,7 @@ def get_user_posts(
     if not user:
         raise NotFoundException("User")
 
-    posts = user_crud.get_posts_by_user_id(db, user.id, skip, limit)
+    posts = post_crud.get_posts_by_user(db, user.id, skip, limit)
 
     response = []
 
