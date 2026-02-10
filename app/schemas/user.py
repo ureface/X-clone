@@ -11,7 +11,7 @@ class UserBase(BaseModel):
     bio: Optional[str] = Field(None, max_length=160)
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=8)
+    password: str = Field(..., min_length=8, max_length=72)
 
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
