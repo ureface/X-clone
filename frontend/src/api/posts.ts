@@ -1,0 +1,36 @@
+import apiClient from "./client";
+import { PostCreate, PostResponse } from "../types";
+
+export const createPost = async (
+    postData: PostCreate,
+): Promise<PostResponse> => {
+    const response = await apiClient.post("/api/posts/", postData);
+    return response.data;
+};
+
+export const getPost = async (postId: number): Promise<PostResponse> => {
+    const response = await apiClient.get(`/api/posts/${postId}`);
+    return response.data;
+};
+
+export const getUserPosts = async (
+    username: string,
+    skip: number = 0,
+    limit: number = 20,
+): Promise<PostResponse[]> => {
+    const response = await apiClient.get(`/api/posts/user/${username}`, {
+        params: { skip, limit },
+    });
+    return response.data;
+};
+
+export const retweetPost = async (
+    postId: number,
+): Promise<{ message: string; retweet_id: number }> => {
+    const response = await apiClient.post(`/api/posts/${postId}/retweet`);
+    return response.data;
+};
+
+export const deletePost = async (postId: number): Promise<void> => {
+    await apiClient.delete(`/api/posts/${postId}`);
+};

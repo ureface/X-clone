@@ -1,0 +1,12 @@
+.error-container {
+    padding: 16px;
+    background-color: rgba(244, 33, 46, 0.1);
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+.error-text {
+    color: #f4212e;
+    margin: 0;
+    font-size: 14px;
+}

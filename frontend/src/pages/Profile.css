@@ -1,0 +1,88 @@
+.profile-container {
+    max-width: 600px;
+    margin: 0 auto;
+    border-left: 1px solid #2f3336;
+    border-right: 1px solid #2f3336;
+    min-height: 100vh;
+}
+
+.profile-header {
+    padding: 16px;
+    border-bottom: 1px solid #2f3336;
+    position: sticky;
+    top: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+.profile-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e7e9ea;
+    margin: 0;
+}
+
+.profile-info {
+    padding: 24px;
+    border-bottom: 1px solid #2f3336;
+}
+
+.profile-details {
+    margin-bottom: 20px;
+}
+
+.profile-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #e7e9ea;
+    margin: 0 0 4px 0;
+}
+
+.profile-username {
+    color: #71767b;
+    font-size: 15px;
+    margin: 0 0 12px 0;
+}
+
+.profile-bio {
+    color: #e7e9ea;
+    font-size: 15px;
+    line-height: 20px;
+    margin: 12px 0 0 0;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e7e9ea;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #71767b;
+}
+
+.profile-posts {
+    padding: 16px 0;
+}
+
+.posts-title {
+    padding: 0 16px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #e7e9ea;
+    margin: 0;
+    border-bottom: 1px solid #2f3336;
+}

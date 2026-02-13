@@ -1,0 +1,153 @@
+.post-card {
+    border-bottom: 1px solid #2f3336;
+    padding: 16px;
+    transition: background-color 0.2s;
+}
+
+.post-card:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.post-author {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.author-name {
+    font-weight: 700;
+    color: #e7e9ea;
+}
+
+.author-username {
+    color: #71767b;
+}
+
+.post-date {
+    color: #71767b;
+}
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.delete-btn:hover {
+    opacity: 1;
+}
+
+.post-content {
+    margin-bottom: 12px;
+}
+
+.post-content p {
+    color: #e7e9ea;
+    font-size: 15px;
+    line-height: 20px;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.post-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.like-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: background-color 0.2s;
+    color: #71767b;
+}
+
+.like-btn:hover {
+    background-color: rgba(249, 24, 128, 0.1);
+}
+
+.like-btn.liked {
+    color: #f91880;
+}
+
+.like-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.like-icon {
+    font-size: 18px;
+}
+
+.like-count {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.retweet-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-left: 12px;
+    color: #71767b;
+    font-size: 13px;
+}
+
+.retweet-icon {
+    font-size: 14px;
+}
+
+.retweet-text {
+    font-weight: 500;
+}
+
+.retweet-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: background-color 0.2s;
+    color: #71767b;
+    font-size: 13px;
+}
+
+.retweet-btn:hover:not(:disabled) {
+    background-color: rgba(0, 186, 124, 0.1);
+    color: #00ba7c;
+}
+
+.retweet-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.retweet-icon {
+    font-size: 18px;
+}
+
+.retweet-text {
+    font-weight: 500;
+}

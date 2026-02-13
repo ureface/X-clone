@@ -1,0 +1,42 @@
+.create-post {
+    border-bottom: 1px solid #2f3336;
+    padding: 16px;
+}
+
+.post-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: none;
+    background-color: transparent;
+    color: #e7e9ea;
+    font-size: 20px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.post-textarea:focus {
+    outline: none;
+}
+
+.post-textarea::placeholder {
+    color: #71767b;
+}
+
+.post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.char-count {
+    color: #71767b;
+    font-size: 13px;
+}
+
+.error-message {
+    color: #f4212e;
+    font-size: 14px;
+    margin-top: 12px;
+}
