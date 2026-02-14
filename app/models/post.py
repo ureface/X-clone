@@ -11,7 +11,7 @@ class Post(Base):
     content = Column(Text, nullable=False)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
-    original_post_id = Column(Integer, ForeignKey("posts.id"), nullable=False)
+    original_post_id = Column(Integer, ForeignKey("posts.id", ondelete="CASCADE"), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -19,4 +19,4 @@ class Post(Base):
     author = relationship("User", back_populates="posts")
     likes = relationship("Like", back_populates="post", cascade="all, delete-orphan")
 
-    original_post = relationship("Post", remote_side=[id])
+    original_post = relationship("Post", remote_side=[id], foreign_keys=[original_post_id])
