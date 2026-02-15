@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import desc
 from typing import List
 
 from app.core.database import get_db
@@ -31,7 +32,9 @@ def get_feed(
         return []
 
     posts = db.query(Post)\
+    .options(joinedload(Post.original_post).joinedload(Post.author))\
     .filter(Post.author_id.in_(following_ids))\
+    .order_by(desc(Post.created_at))\
     .offset(skip)\
     .limit(limit)\
     .all()
@@ -41,14 +44,34 @@ def get_feed(
         like_count = post_crud.get_post_like_count(db, post.id)
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
 
-        response.append({
+        post_data = {
             "id": post.id,
             "content": post.content,
             "author_id": post.author_id,
             "author": post.author,
             "likes_count": like_count,
             "created_at": post.created_at,
-            "is_liked": is_liked
-        })
+            "is_liked": is_liked,
+            "original_post_id": post.original_post_id,
+            "original_post": None
+        }
+
+        if post.original_post:
+            orig_like_count = post_crud.get_post_like_count(db, post.original_post.id)
+            orig_is_liked = post_crud.is_post_liked_by_user(db, post.original_post.id, current_user.id)
+
+            post_data["original_post"] = {
+                "id": post.original_post.id,
+                "content": post.original_post.content,
+                "author_id": post.original_post.author_id,
+                "author": post.original_post.author,
+                "likes_count": orig_like_count,
+                "created_at": post.original_post.created_at,
+                "is_liked": orig_is_liked,
+                "original_post_id": None,
+                "original_post": None
+            }
+
+        response.append(post_data)
 
     return response
