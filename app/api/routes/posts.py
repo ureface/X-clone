@@ -1,14 +1,15 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, get_current_user_optional
 from app.schemas.post import PostCreate, PostResponse
 from app.schemas.user import UserResponse
 from app.crud import post as post_crud
-from app.crud import user  as user_crud
+from app.crud import user as user_crud
 from app.models.user import User
+from app.models.post import Post
 from app.utils.exceptions import NotFoundException, ForbiddenException
 
 router = APIRouter()
@@ -40,26 +41,53 @@ def get_post(
     current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
-  post = post_crud.get_post_by_id(db, post_id)
-  if not post:
-      raise NotFoundException("Post")
+    post = db.query(Post)\
+        .options(joinedload(Post.original_post).joinedload(Post.author))\
+        .filter(Post.id == post_id)\
+        .first()
 
-  like_count = post_crud.get_post_like_count(db, post.id)
-  is_liked = False
-  if current_user:
-      is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+    if not post:
+        raise NotFoundException("Post")
 
-  return {
+    like_count = post_crud.get_post_like_count(db, post.id)
+    is_liked = False
+
+    if current_user:
+        is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+
+    result = {
         "id": post.id,
         "content": post.content,
         "author_id": post.author_id,
         "author": post.author,
         "likes_count": like_count,
         "created_at": post.created_at,
-        "is_liked": is_liked
+        "is_liked": is_liked,
+        "original_post_id": post.original_post_id,
+        "original_post": None
     }
 
-@router.get("/user/{username}", response_model = List[PostResponse])
+    if post.original_post:
+        orig_like_count = post_crud.get_post_like_count(db, post.original_post.id)
+        orig_is_liked = False
+        if current_user:
+            orig_is_liked = post_crud.is_post_liked_by_user(db, post.original_post.id, current_user.id)
+
+        result["original_post"] = {
+            "id": post.original_post.id,
+            "content": post.original_post.content,
+            "author_id": post.original_post.author_id,
+            "author": post.original_post.author,
+            "likes_count": orig_like_count,
+            "created_at": post.original_post.created_at,
+            "is_liked": orig_is_liked,
+            "original_post_id": None,
+            "original_post": None
+        }
+
+    return result
+
+@router.get("/user/{username}", response_model=List[PostResponse])
 def get_user_posts(
     username: str,
     skip: int = 0,
@@ -94,15 +122,32 @@ def get_user_posts(
 
     return response
 
+@router.post("/{post_id}/retweet", status_code=status.HTTP_201_CREATED)
+def retweet_post(
+    post_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    repost = post_crud.retweet_post(db, post_id, current_user.id)
+
+    if not repost:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Post not found or already retweeted"
+        )
+
+    return {"message": "Post retweeted successfully", "retweet_id": repost.id}
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_spot(
+
+def delete_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     success = post_crud.delete_post(db, post_id, current_user.id)
 
-    raise ForbiddenException("You can only delete your own posts")
+    if not success:
+        raise ForbiddenException("You can only delete your own posts")
 
     return None
