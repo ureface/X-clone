@@ -10,6 +10,7 @@ class PostBase(BaseModel):
 class PostCreate(PostBase):
     pass
 
+
 class PostResponse(PostBase):
     id: int
     author_id: int
@@ -17,6 +18,12 @@ class PostResponse(PostBase):
     likes_count: int = 0
     created_at: datetime
     is_liked: bool = False
+    original_post_id: Optional[int] = None
+    is_retweet: bool = False
+    original_post: Optional['PostResponse'] = None
 
     class Config:
         from_attributes = True
+
+class PostRetweet(PostBase):
+    original_post_id: int
