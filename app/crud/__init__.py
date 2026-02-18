@@ -1,1 +1,1 @@
-from app.crud import user, post, follow, like
+from app.crud import user, post, follow, like, bookmark
