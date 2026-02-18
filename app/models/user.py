@@ -21,6 +21,8 @@ class User(Base):
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
     likes = relationship("Like", back_populates="user", cascade="all, delete-orphan")
 
+    bookmarks = relationship("Bookmark", back_populates="user", cascade="all, delete-orphan")
+
     following = relationship(
         "Follow",
         foreign_keys="Follow.follower_id",
