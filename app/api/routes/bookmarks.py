@@ -1,0 +1,72 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.api.dependencies import get_current_user
+from app.crud import bookmark as bookmark_crud
+from app.crud import post as post_crud
+from app.models.user import User
+from app.utils.exceptions import NotFoundException
+
+
+router = APIRouter()
+
+
+@router.post("/posts/{post_id}/bookmark", status_code=status.HTTP_201_CREATED)
+def bookmark_post(
+    post_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    post = post_crud.get_post_by_id(db, post_id)
+    if not post:
+        raise NotFoundException("Post not found")
+
+    bookmark = bookmark_crud.bookmark_post(db, current_user.id, post_id)
+    if bookmark is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to bookmark post"
+        )
+    return {"message": "Post bookmarked successfully"}
+
+@router.delete("/posts/{post_id}/bookmark", status_code=status.HTTP_204_NO_CONTENT)
+def unbookmark_post(
+    post_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    success = bookmark_crud.unbookmark_post(db, current_user.id, post_id)
+
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to unbookmark post"
+        )
+    return None
+
+@router.get("/bookmarks")
+def get_bookmarks(
+    skip: int = 0,
+    limit: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    bookmarks = bookmark_crud.get_user_bookmarks(db, current_user.id, skip, limit)
+
+    response = []
+
+    for post in bookmarks:
+        like_count = post_crud.get_post_like_count(db, post.id)
+        is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+
+        response.append({
+            "id": post.id,
+            "content": post.content,
+            "author_id": post.author_id,
+            "author": post.author,
+            "likes_count": like_count,
+            "created_at": post.created_at,
+            "is_liked": is_liked
+        })
+    return response
