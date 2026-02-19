@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { PostResponse } from "../../types";
 import { likePost, unlikePost } from "../../api/likes";
 import { deletePost, retweetPost } from "../../api/posts";
+import { bookmarkPost, unbookmarkPost } from "../../api/bookmarks";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
 import "./PostCard.css";
@@ -11,6 +12,7 @@ interface PostCardProps {
     onDelete?: () => void;
     onLikeToggle?: () => void;
     onRetweet?: () => void;
+    onBookmarkToggle?: () => void;
 }
 
 export const PostCard: React.FC<PostCardProps> = ({
@@ -18,6 +20,7 @@ export const PostCard: React.FC<PostCardProps> = ({
     onDelete,
     onLikeToggle,
     onRetweet,
+    onBookmarkToggle,
 }) => {
     const { user } = useAuth();
 
@@ -26,12 +29,15 @@ export const PostCard: React.FC<PostCardProps> = ({
 
     const [isLiked, setIsLiked] = useState(displayPost.is_liked);
     const [likesCount, setLikesCount] = useState(displayPost.likes_count);
+    const [isBookmarked, setIsBookmarked] = useState(
+        displayPost.is_bookmarked ?? false,
+    );
     const [isDeleting, setIsDeleting] = useState(false);
     const [isRetweeting, setIsRetweeting] = useState(false);
+    const [isBookmarking, setIsBookmarking] = useState(false);
 
     const handleLike = async () => {
         if (!user) return;
-
         try {
             if (isLiked) {
                 await unlikePost(displayPost.id);
@@ -50,13 +56,11 @@ export const PostCard: React.FC<PostCardProps> = ({
 
     const handleRetweet = async () => {
         if (!user) return;
-
         setIsRetweeting(true);
         try {
             await retweetPost(displayPost.id);
             onRetweet?.();
         } catch (error: any) {
-            console.error("Failed to retweet:", error);
             if (error.response?.status === 400) {
                 alert("You have already retweeted this post");
             } else {
@@ -67,16 +71,33 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     };
 
+    const handleBookmark = async () => {
+        if (!user) return;
+        setIsBookmarking(true);
+        try {
+            if (isBookmarked) {
+                await unbookmarkPost(displayPost.id);
+                setIsBookmarked(false);
+            } else {
+                await bookmarkPost(displayPost.id);
+                setIsBookmarked(true);
+            }
+            onBookmarkToggle?.();
+        } catch (error) {
+            console.error("Failed to toggle bookmark:", error);
+        } finally {
+            setIsBookmarking(false);
+        }
+    };
+
     const handleDelete = async () => {
         if (!window.confirm("Are you sure you want to delete this post?"))
             return;
-
         setIsDeleting(true);
         try {
             await deletePost(displayPost.id);
             onDelete?.();
         } catch (error) {
-            console.error("Failed to delete post:", error);
             alert("Failed to delete post");
         } finally {
             setIsDeleting(false);
@@ -149,6 +170,17 @@ export const PostCard: React.FC<PostCardProps> = ({
                     <span className="retweet-icon">🔁</span>
                     <span className="retweet-text">
                         {isRetweeting ? "..." : "Retweet"}
+                    </span>
+                </button>
+
+                <button
+                    className={`bookmark-btn ${isBookmarked ? "bookmarked" : ""}`}
+                    onClick={handleBookmark}
+                    disabled={!user || isBookmarking}
+                    title={isBookmarked ? "Remove bookmark" : "Bookmark"}
+                >
+                    <span className="bookmark-icon">
+                        {isBookmarked ? "🔖" : "🏷️"}
                     </span>
                 </button>
             </div>

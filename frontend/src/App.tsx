@@ -7,13 +7,13 @@ import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Feed } from "./pages/Feed";
 import { Profile } from "./pages/Profile";
+import { Bookmarks } from "./pages/Bookmarks";
 import { Loading } from "./components/common/Loading";
 
 const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
     const { user, loading } = useAuth();
-
     if (loading) return <Loading />;
     return user ? <>{children}</> : <Navigate to="/login" />;
 };
@@ -38,6 +38,14 @@ const AppRoutes: React.FC = () => {
                     element={
                         <PrivateRoute>
                             <Profile />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="/bookmarks"
+                    element={
+                        <PrivateRoute>
+                            <Bookmarks />
                         </PrivateRoute>
                     }
                 />

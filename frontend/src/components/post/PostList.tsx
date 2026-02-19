@@ -10,6 +10,7 @@ interface PostListProps {
     error?: string;
     onPostDelete?: () => void;
     onLikeToggle?: () => void;
+    onBookmarkToggle?: () => void;
 }
 
 export const PostList: React.FC<PostListProps> = ({
@@ -18,6 +19,7 @@ export const PostList: React.FC<PostListProps> = ({
     error,
     onPostDelete,
     onLikeToggle,
+    onBookmarkToggle,
 }) => {
     if (loading) return <Loading />;
     if (error) return <ErrorMessage message={error} />;
@@ -43,6 +45,7 @@ export const PostList: React.FC<PostListProps> = ({
                     post={post}
                     onDelete={onPostDelete}
                     onLikeToggle={onLikeToggle}
+                    onBookmarkToggle={onBookmarkToggle}
                 />
             ))}
         </div>

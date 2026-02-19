@@ -48,6 +48,7 @@ export interface PostResponse {
     author: UserResponse;
     likes_count: number;
     is_liked: boolean;
+    is_bookmarked?: boolean;
     created_at: string;
 
     original_post_id?: number | null;

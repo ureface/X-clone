@@ -20,6 +20,9 @@ export const Navbar: React.FC = () => {
                             <Link to="/feed" className="nav-link">
                                 Home
                             </Link>
+                            <Link to="/bookmarks" className="nav-link">
+                                Bookmarks
+                            </Link>
                             <Link
                                 to={`/profile/${user.username}`}
                                 className="nav-link"

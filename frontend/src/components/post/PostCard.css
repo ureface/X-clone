@@ -65,6 +65,7 @@
 .post-actions {
     display: flex;
     gap: 16px;
+    align-items: center;
 }
 
 .like-btn {
@@ -112,14 +113,6 @@
     font-size: 13px;
 }
 
-.retweet-icon {
-    font-size: 14px;
-}
-
-.retweet-text {
-    font-weight: 500;
-}
-
 .retweet-btn {
     display: flex;
     align-items: center;
@@ -150,4 +143,35 @@
 
 .retweet-text {
     font-weight: 500;
+}
+
+.bookmark-btn {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 20px;
+    transition: background-color 0.2s;
+    color: #71767b;
+    font-size: 13px;
+    margin-left: auto;
+}
+
+.bookmark-btn:hover:not(:disabled) {
+    background-color: rgba(29, 155, 240, 0.1);
+}
+
+.bookmark-btn.bookmarked {
+    color: #1d9bf0;
+}
+
+.bookmark-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.bookmark-icon {
+    font-size: 18px;
 }
