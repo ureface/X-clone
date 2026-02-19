@@ -67,6 +67,7 @@ def get_bookmarks(
             "author": post.author,
             "likes_count": like_count,
             "created_at": post.created_at,
-            "is_liked": is_liked
+            "is_liked": is_liked,
+            "is_bookmarked": True
         })
     return response

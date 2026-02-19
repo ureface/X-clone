@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.crud import like as like_crud
 from app.crud import post as post_crud
+from app.crud import bookmark as bookmark_crud
 from app.schemas.post import PostResponse
 from app.models.user import User
 from app.models.post import Post
@@ -43,6 +44,7 @@ def get_feed(
     for post in posts:
         like_count = post_crud.get_post_like_count(db, post.id)
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+        is_bookmarked = bookmark_crud.is_bookmarked(db, post.id, current_user.id)
 
         post_data = {
             "id": post.id,
@@ -53,7 +55,8 @@ def get_feed(
             "created_at": post.created_at,
             "is_liked": is_liked,
             "original_post_id": post.original_post_id,
-            "original_post": None
+            "original_post": None,
+            "is_bookmarked": is_bookmarked
         }
 
         if post.original_post:

@@ -8,6 +8,7 @@ from app.schemas.post import PostCreate, PostResponse
 from app.schemas.user import UserResponse
 from app.crud import post as post_crud
 from app.crud import user as user_crud
+from app.crud import bookmark as bookmark_crud
 from app.models.user import User
 from app.models.post import Post
 from app.utils.exceptions import NotFoundException, ForbiddenException
@@ -51,9 +52,11 @@ def get_post(
 
     like_count = post_crud.get_post_like_count(db, post.id)
     is_liked = False
+    is_bookmarked = False
 
     if current_user:
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+        is_bookmarked = bookmark_crud.is_bookmarked(db, post.id, current_user.id)
 
     result = {
         "id": post.id,
@@ -63,6 +66,7 @@ def get_post(
         "likes_count": like_count,
         "created_at": post.created_at,
         "is_liked": is_liked,
+        "is_bookmarked": is_bookmarked,
         "original_post_id": post.original_post_id,
         "original_post": None
     }
