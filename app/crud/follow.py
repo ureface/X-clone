@@ -31,7 +31,7 @@ def unfollow_user(db: Session, follower_id: int, followed_id: int) -> bool:
     ).first()
 
     if not db_follow:
-        return True
+        return False
 
     db.delete(db_follow)
     db.commit()
