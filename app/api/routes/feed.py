@@ -44,7 +44,7 @@ def get_feed(
     for post in posts:
         like_count = post_crud.get_post_like_count(db, post.id)
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
-        is_bookmarked = bookmark_crud.is_bookmarked(db, post.id, current_user.id)
+        is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, post.id)
 
         post_data = {
             "id": post.id,
