@@ -19,5 +19,6 @@ class Post(Base):
     author = relationship("User", back_populates="posts")
     likes = relationship("Like", back_populates="post", cascade="all, delete-orphan")
     bookmarks = relationship("Bookmark", back_populates="post", cascade="all, delete-orphan")
+    comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
 
     original_post = relationship("Post", remote_side=[id], foreign_keys=[original_post_id])
