@@ -16,4 +16,3 @@ class Comment(Base):
 
     author = relationship("User", back_populates="comments")
     post = relationship("Post", back_populates="comments")
-    comments = relationship("Comment", back_populates="author", cascade="all, delete-orphan")
