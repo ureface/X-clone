@@ -5,6 +5,7 @@ import { deletePost, retweetPost } from "../../api/posts";
 import { bookmarkPost, unbookmarkPost } from "../../api/bookmarks";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
+import { CommentSection } from "./CommentSection";
 import "./PostCard.css";
 
 interface PostCardProps {
@@ -35,6 +36,7 @@ export const PostCard: React.FC<PostCardProps> = ({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isRetweeting, setIsRetweeting] = useState(false);
     const [isBookmarking, setIsBookmarking] = useState(false);
+    const [showComments, setShowComments] = useState(false);
 
     const handleLike = async () => {
         if (!user) return;
@@ -174,6 +176,14 @@ export const PostCard: React.FC<PostCardProps> = ({
                 </button>
 
                 <button
+                    className="retweet-btn"
+                    onClick={() => setShowComments(!showComments)}
+                >
+                    <span className="retweet-icon">💬</span>
+                    <span className="retweet-text">Comments</span>
+                </button>
+
+                <button
                     className={`bookmark-btn ${isBookmarked ? "bookmarked" : ""}`}
                     onClick={handleBookmark}
                     disabled={!user || isBookmarking}
@@ -184,6 +194,8 @@ export const PostCard: React.FC<PostCardProps> = ({
                     </span>
                 </button>
             </div>
+
+            {showComments && <CommentSection postId={displayPost.id} />}
         </div>
     );
 };

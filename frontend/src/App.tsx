@@ -8,6 +8,7 @@ import { Register } from "./pages/Register";
 import { Feed } from "./pages/Feed";
 import { Profile } from "./pages/Profile";
 import { Bookmarks } from "./pages/Bookmarks";
+import { PostDetail } from "./pages/PostDetail";
 import { Loading } from "./components/common/Loading";
 
 const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({
@@ -46,6 +47,14 @@ const AppRoutes: React.FC = () => {
                     element={
                         <PrivateRoute>
                             <Bookmarks />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="/posts/:postId"
+                    element={
+                        <PrivateRoute>
+                            <PostDetail />
                         </PrivateRoute>
                     }
                 />

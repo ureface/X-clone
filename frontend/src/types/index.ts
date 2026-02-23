@@ -71,3 +71,12 @@ export interface FollowingResponse {
     following: UserResponse[];
     count: number;
 }
+
+export interface CommentResponse {
+    id: number;
+    content: string;
+    post_id: number;
+    author_id: number;
+    author: UserResponse;
+    created_at: string;
+}
