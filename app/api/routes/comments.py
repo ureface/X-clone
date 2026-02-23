@@ -13,7 +13,7 @@ from app.utils.exceptions import NotFoundException, ForbiddenException
 
 router = APIRouter()
 
-@router.post("/post/{post_id}/comments", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/posts/{post_id}/comments", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def create_comment(
     post_id: int,
     comment_data: CommentCreate,
