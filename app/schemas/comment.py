@@ -1,3 +1,4 @@
+from app.schemas.post import PostResponse
 from typing import Optional
 from pydantic import BaseModel, Field
 from datetime import datetime
@@ -18,6 +19,7 @@ class CommentResponse(CommentBase):
     post_id: int
     author_id: int
     author: UserResponse
+    post: PostResponse
     created_at: datetime
 
     class Config:
