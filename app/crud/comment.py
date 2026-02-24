@@ -16,6 +16,8 @@ def create_comment(db: Session, content: str, author_id: int, post_id: int) -> C
 def get_comments_by_post(db: Session, post_id: int) -> List[Comment]:
     return db.query(Comment).filter(Comment.post_id == post_id).all()
 
+def get_comments_by_user(db: Session, user_id: int) -> List[Comment]:
+    return db.query(Comment).filter(Comment.author_id == user_id).all()
 
 def delete_comment(db: Session, comment_id: int, user_id: int) ->bool:
     db_comment = db.query(Comment).filter(
