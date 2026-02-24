@@ -1,5 +1,5 @@
 import apiClient from "./client";
-import { CommentResponse, CommentCreate } from "../types";
+import { CommentResponse } from "../types";
 
 export const createComment = async (
     postId: number,
@@ -20,4 +20,11 @@ export const getComments = async (
 
 export const deleteComment = async (commentId: number): Promise<void> => {
     await apiClient.delete(`/api/comments/${commentId}`);
+};
+
+export const getUserReplies = async (
+    username: string,
+): Promise<CommentResponse[]> => {
+    const response = await apiClient.get(`/api/users/${username}/replies`);
+    return response.data;
 };

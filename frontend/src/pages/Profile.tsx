@@ -1,13 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { getUserByUsername } from "../api/users";
 import { getUserPosts } from "../api/posts";
-import {
-    followUser,
-    unfollowUser,
-    getUserFollowers,
-    getUserFollowing,
-} from "../api/follows";
+import { followUser, unfollowUser } from "../api/follows";
+import { getUserReplies } from "../api/comments";
+import { CommentResponse } from "../types";
 import { UserProfile, PostResponse } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { PostList } from "../components/post/PostList";
@@ -21,6 +18,8 @@ export const Profile: React.FC = () => {
 
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [posts, setPosts] = useState<PostResponse[]>([]);
+    const [replies, setReplies] = useState<CommentResponse[]>([]);
+    const [activeTab, setActiveTab] = useState<"posts" | "replies">("posts");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [followLoading, setFollowLoading] = useState(false);
@@ -30,12 +29,14 @@ export const Profile: React.FC = () => {
 
         setLoading(true);
         try {
-            const [userData, userPosts] = await Promise.all([
+            const [userData, userPosts, userReplies] = await Promise.all([
                 getUserByUsername(username),
                 getUserPosts(username),
+                getUserReplies(username!),
             ]);
             setProfile(userData);
             setPosts(userPosts);
+            setReplies(userReplies);
             setError("");
         } catch (err: any) {
             setError(err.response?.data?.detail || "Failed to load profile");
@@ -123,8 +124,104 @@ export const Profile: React.FC = () => {
             </div>
 
             <div className="profile-posts">
-                <h4 className="posts-title">Posts</h4>
-                <PostList posts={posts} onPostDelete={fetchProfile} />
+                <div
+                    style={{
+                        display: "flex",
+                        borderBottom: "1px solid #2f3336",
+                    }}
+                >
+                    <button
+                        onClick={() => setActiveTab("posts")}
+                        style={{
+                            flex: 1,
+                            padding: "16px",
+                            background: "none",
+                            border: "none",
+                            color:
+                                activeTab === "posts" ? "#e7e9ea" : "#71767b",
+                            fontWeight: activeTab === "posts" ? 700 : 400,
+                            cursor: "pointer",
+                            borderBottom:
+                                activeTab === "posts"
+                                    ? "2px solid #1d9bf0"
+                                    : "none",
+                        }}
+                    >
+                        Posts
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("replies")}
+                        style={{
+                            flex: 1,
+                            padding: "16px",
+                            background: "none",
+                            border: "none",
+                            color:
+                                activeTab === "replies" ? "#e7e9ea" : "#71767b",
+                            fontWeight: activeTab === "replies" ? 700 : 400,
+                            cursor: "pointer",
+                            borderBottom:
+                                activeTab === "replies"
+                                    ? "2px solid #1d9bf0"
+                                    : "none",
+                        }}
+                    >
+                        Replies
+                    </button>
+                </div>
+
+                {activeTab === "posts" && (
+                    <PostList posts={posts} onPostDelete={fetchProfile} />
+                )}
+
+                {activeTab === "replies" && (
+                    <div>
+                        {replies.length === 0 ? (
+                            <div
+                                style={{
+                                    padding: "40px",
+                                    textAlign: "center",
+                                    color: "#71767b",
+                                }}
+                            >
+                                No replies yet
+                            </div>
+                        ) : (
+                            replies.map((reply) => (
+                                <div
+                                    key={reply.id}
+                                    style={{
+                                        padding: "16px",
+                                        borderBottom: "1px solid #2f3336",
+                                    }}
+                                >
+                                    <Link
+                                        to={`/posts/${reply.post_id}`}
+                                        style={{
+                                            color: "#1d9bf0",
+                                            fontSize: "13px",
+                                        }}
+                                    >
+                                        Replied to: "
+                                        {reply.post.content.slice(0, 50)}
+                                        {reply.post.content.length > 50
+                                            ? "..."
+                                            : ""}
+                                        "
+                                    </Link>
+                                    <p
+                                        style={{
+                                            color: "#e7e9ea",
+                                            margin: "8px 0 0 0",
+                                        }}
+                                    >
+                                        {reply.content}
+                                    </p>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );
