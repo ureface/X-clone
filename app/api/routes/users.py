@@ -1,10 +1,16 @@
+from collections import UserList
+from app.schemas.comment import CommentResponse
+from ast import Not
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.schemas.user import UserResponse, UserUpdate, UserProfile
+from app.schemas.comment import CommentResponse
 from app.crud import user as user_crud
+from app.crud import comment as comment_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
 
@@ -59,6 +65,20 @@ def get_user_by_username(
     }
 
     return user_dict
+
+@router.get("/{username}/replies", response_model=List[CommentResponse])
+def get_user_replies(
+    username: str,
+    db: Session = Depends(get_db)
+):
+  user = user_crud.get_user_by_username(db, username)
+
+  if not user:
+      raise NotFoundException("User")
+
+  replies = comment_crud.get_comments_by_user(db, user.id)
+
+  return replies
 
 @router.patch("/me", response_model=UserProfile)
 def update_current_user(
