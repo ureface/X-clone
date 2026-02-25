@@ -8,9 +8,12 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.schemas.user import UserResponse, UserUpdate, UserProfile
+from app.schemas.post import PostResponse
 from app.schemas.comment import CommentResponse
 from app.crud import user as user_crud
 from app.crud import comment as comment_crud
+from app.crud import post as post_crud
+from app.crud import like as like_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
 
@@ -79,6 +82,36 @@ def get_user_replies(
   replies = comment_crud.get_comments_by_user(db, user.id)
 
   return replies
+
+@router.get("/{username}/likes", response_model=List[PostResponse])
+def get_user_likes(
+    username: str,
+    db: Session = Depends(get_db)
+):
+    user = user_crud.get_user_by_username(db, username)
+
+    if not user:
+        raise NotFoundException("User")
+
+    likes = like_crud.get_likes_by_user(db, user.id)
+
+    response = []
+    for like in likes:
+        post = like.post
+        like_count = post_crud.get_post_like_count(db, post.id)
+        is_liked = post_crud.is_post_liked_by_user(db, post.id, user.id)
+
+        response.append({
+            "id": post.id,
+            "content": post.content,
+            "author_id": post.author_id,
+            "author": post.author,
+            "likes_count": like_count,
+            "created_at": post.created_at,
+            "is_liked": is_liked,
+        })
+
+    return response
 
 @router.patch("/me", response_model=UserProfile)
 def update_current_user(
