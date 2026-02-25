@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getUserByUsername } from "../api/users";
 import { getUserPosts } from "../api/posts";
+import { getUserLikes } from "../api/likes";
 import { followUser, unfollowUser } from "../api/follows";
 import { getUserReplies } from "../api/comments";
 import { CommentResponse } from "../types";
@@ -19,7 +20,10 @@ export const Profile: React.FC = () => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [posts, setPosts] = useState<PostResponse[]>([]);
     const [replies, setReplies] = useState<CommentResponse[]>([]);
-    const [activeTab, setActiveTab] = useState<"posts" | "replies">("posts");
+    const [likes, setLikes] = useState<PostResponse[]>([]);
+    const [activeTab, setActiveTab] = useState<"posts" | "replies" | "likes">(
+        "posts",
+    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [followLoading, setFollowLoading] = useState(false);
@@ -29,14 +33,17 @@ export const Profile: React.FC = () => {
 
         setLoading(true);
         try {
-            const [userData, userPosts, userReplies] = await Promise.all([
-                getUserByUsername(username),
-                getUserPosts(username),
-                getUserReplies(username!),
-            ]);
+            const [userData, userPosts, userReplies, userLikes] =
+                await Promise.all([
+                    getUserByUsername(username),
+                    getUserPosts(username),
+                    getUserReplies(username!),
+                    getUserLikes(username!),
+                ]);
             setProfile(userData);
             setPosts(userPosts);
             setReplies(userReplies);
+            setLikes(userLikes);
             setError("");
         } catch (err: any) {
             setError(err.response?.data?.detail || "Failed to load profile");
@@ -168,6 +175,25 @@ export const Profile: React.FC = () => {
                     >
                         Replies
                     </button>
+                    <button
+                        onClick={() => setActiveTab("likes")}
+                        style={{
+                            flex: 1,
+                            padding: "16px",
+                            background: "none",
+                            border: "none",
+                            color:
+                                activeTab === "likes" ? "#e7e9ea" : "#71767b",
+                            fontWeight: activeTab === "likes" ? 700 : 400,
+                            cursor: "pointer",
+                            borderBottom:
+                                activeTab === "likes"
+                                    ? "2px solid #1d9bf0"
+                                    : "none",
+                        }}
+                    >
+                        Likes
+                    </button>
                 </div>
 
                 {activeTab === "posts" && (
@@ -221,6 +247,13 @@ export const Profile: React.FC = () => {
                             ))
                         )}
                     </div>
+                )}
+                {activeTab === "likes" && (
+                    <PostList
+                        posts={likes}
+                        onPostDelete={fetchProfile}
+                        onLikeToggle={fetchProfile}
+                    />
                 )}
             </div>
         </div>
