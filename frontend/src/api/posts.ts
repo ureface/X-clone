@@ -31,6 +31,21 @@ export const retweetPost = async (
     return response.data;
 };
 
+export const unretweetPost = async (postId: number): Promise<void> => {
+    await apiClient.delete(`/api/posts/${postId}/retweet`);
+};
+
 export const deletePost = async (postId: number): Promise<void> => {
     await apiClient.delete(`/api/posts/${postId}`);
+};
+
+export const getUserRetweets = async (
+    username: string,
+    skip: number = 0,
+    limit: number = 20,
+): Promise<PostResponse[]> => {
+    const response = await apiClient.get(`/api/users/${username}/retweets`, {
+        params: { skip, limit },
+    });
+    return response.data;
 };

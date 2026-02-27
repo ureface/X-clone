@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PostResponse } from "../../types";
 import { likePost, unlikePost } from "../../api/likes";
-import { deletePost, retweetPost } from "../../api/posts";
+import { deletePost, retweetPost, unretweetPost } from "../../api/posts";
 import { bookmarkPost, unbookmarkPost } from "../../api/bookmarks";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
@@ -35,6 +35,9 @@ export const PostCard: React.FC<PostCardProps> = ({
     );
     const [isDeleting, setIsDeleting] = useState(false);
     const [isRetweeting, setIsRetweeting] = useState(false);
+    const [isRetweetedByMe, setIsRetweetedByMe] = useState(
+        displayPost.is_retweeted_by_me ?? false,
+    );
     const [isBookmarking, setIsBookmarking] = useState(false);
     const [showComments, setShowComments] = useState(false);
 
@@ -60,14 +63,16 @@ export const PostCard: React.FC<PostCardProps> = ({
         if (!user) return;
         setIsRetweeting(true);
         try {
-            await retweetPost(displayPost.id);
+            if (isRetweetedByMe) {
+                await unretweetPost(displayPost.id);
+                setIsRetweetedByMe(false);
+            } else {
+                await retweetPost(displayPost.id);
+                setIsRetweetedByMe(true);
+            }
             onRetweet?.();
         } catch (error: any) {
-            if (error.response?.status === 400) {
-                alert("You have already retweeted this post");
-            } else {
-                alert("Failed to retweet post");
-            }
+            alert(error.response?.data?.detail || "Failed to toggle retweet");
         } finally {
             setIsRetweeting(false);
         }
@@ -106,7 +111,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         }
     };
 
-    const isOwnPost = user?.id === displayPost.author_id;
+    const isOwnPost = user?.id === post.author_id && !isRetweet;
 
     return (
         <div className="post-card">
@@ -162,16 +167,19 @@ export const PostCard: React.FC<PostCardProps> = ({
                 </button>
 
                 <button
-                    className="retweet-btn"
+                    className={`retweet-btn ${isRetweetedByMe ? "retweeted" : ""}`}
                     onClick={handleRetweet}
                     disabled={!user || isRetweeting || isOwnPost}
-                    title={
-                        isOwnPost ? "Can't retweet your own post" : "Retweet"
-                    }
                 >
-                    <span className="retweet-icon">🔁</span>
+                    <span className="retweet-icon">
+                        {isRetweetedByMe ? "✅" : "🔁"}
+                    </span>
                     <span className="retweet-text">
-                        {isRetweeting ? "..." : "Retweet"}
+                        {isRetweeting
+                            ? "..."
+                            : isRetweetedByMe
+                              ? "Retweeted"
+                              : "Retweet"}
                     </span>
                 </button>
 
