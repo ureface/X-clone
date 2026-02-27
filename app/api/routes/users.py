@@ -14,6 +14,7 @@ from app.crud import user as user_crud
 from app.crud import comment as comment_crud
 from app.crud import post as post_crud
 from app.crud import like as like_crud
+from app.crud import bookmark as bookmark_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
 
@@ -68,6 +69,63 @@ def get_user_by_username(
     }
 
     return user_dict
+
+@router.get("/{username}/retweets", response_model=List[PostResponse])
+def get_user_retweets(
+    username: str,
+    current_user: User = Depends(get_current_user_profile),
+    db: Session = Depends(get_db)
+):
+    user = user_crud.get_user_by_username(db, username)
+    if not user:
+        raise NotFoundException("User")
+
+    retweets = post_crud.get_posts_by_user(db, user.id)
+
+    response = []
+    for retweet in retweets:
+
+        if not retweet.original_post:
+            continue
+
+        original = retweet.original_post
+
+        like_count = post_crud.get_post_like_count(db, original.id)
+        is_liked = False
+        is_bookmarked = False
+        is_retweeted_by_me = True
+
+        if current_user:
+            is_liked = post_crud.is_post_liked_by_user(db, original.id, current_user.id)
+            is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, original.id)
+
+        response.append({
+            "id": retweet.id,
+            "content": retweet.content,
+            "author_id": retweet.author_id,
+            "author": retweet.author,
+            "likes_count": 0,
+            "created_at": retweet.created_at,
+            "is_liked": False,
+            "is_bookmarked": False,
+            "is_retweeted_by_me": is_retweeted_by_me,
+            "original_post_id": original.id,
+            "original_post": {
+                "id": original.id,
+                "content": original.content,
+                "author_id": original.author_id,
+                "author": original.author,
+                "likes_count": like_count,
+                "created_at": original.created_at,
+                "is_liked": is_liked,
+                "is_bookmarked": is_bookmarked,
+                "is_retweeted_by_me": is_retweeted_by_me,
+                "original_post_id": None,
+                "original_post": None
+            }
+        })
+
+    return response
 
 @router.get("/{username}/replies", response_model=List[CommentResponse])
 def get_user_replies(
