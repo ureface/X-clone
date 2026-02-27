@@ -57,6 +57,22 @@ def retweet_post(db: Session, original_post_id: int, user_id: int):
 
     return new_post
 
+def is_post_retweeted_by_user(db: Session, post_id: int, user_id: int) -> bool:
+    return db.query(Post).filter(
+        Post.author_id == user_id,
+        Post.original_post_id == post_id
+    ).first() is not None
+
+def unretweet_post(db: Session, original_post_id: int, user_id: int) -> bool:
+    db_post = db.query(Post).filter(Post.author_id == user_id, Post.original_post_id == original_post_id).first()
+    if not db_post:
+        return False
+
+    db.delete(db_post)
+    db.commit()
+
+    return True
+
 def delete_post(db: Session, post_id: int, user_id: int) -> bool:
     db_post = db.query(Post).filter(Post.id == post_id, Post.author_id == user_id).first()
 
