@@ -45,6 +45,7 @@ def get_feed(
         like_count = post_crud.get_post_like_count(db, post.id)
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
         is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, post.id)
+        is_retweeted = post_crud.is_post_retweeted_by_user(db, post.id, current_user.id)
 
         post_data = {
             "id": post.id,
@@ -56,7 +57,8 @@ def get_feed(
             "is_liked": is_liked,
             "original_post_id": post.original_post_id,
             "original_post": None,
-            "is_bookmarked": is_bookmarked
+            "is_bookmarked": is_bookmarked,
+            "is_retweeted": is_retweeted
         }
 
         if post.original_post:
