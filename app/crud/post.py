@@ -25,6 +25,9 @@ def get_post_by_id(db: Session, post_id: int) -> Optional[Post]:
     return db.query(Post).filter(Post.id == post_id).first()
 
 
+def search_posts(db: Session, content: str) -> List[Post]:
+    return db.query(Post).filter(Post.content.ilike(f"%{content}%")).all()
+
 
 def get_posts_by_user(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> List[Post]:
     return db.query(Post).filter(Post.author_id == user_id).order_by(desc(Post.created_at)).offset(skip).limit(limit).all()
