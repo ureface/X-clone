@@ -2,7 +2,7 @@ from collections import UserList
 from app.schemas.comment import CommentResponse
 from ast import Not
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -42,6 +42,13 @@ def get_current_user_profile(
     }
 
     return user_dict
+
+@router.get("/search", response_model=List[UserResponse])
+def search_users(
+    q: str = Query(..., min_length=1, max_length=50),
+    db: Session = Depends(get_db)
+):
+    return user_crud.search_users(db, q)
 
 @router.get("/{username}", response_model=UserProfile)
 def get_user_by_username(
