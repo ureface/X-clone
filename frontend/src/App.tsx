@@ -6,6 +6,7 @@ import { Navbar } from "./components/layout/Navbar";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Feed } from "./pages/Feed";
+import { Search } from "./pages/Search";
 import { Profile } from "./pages/Profile";
 import { Bookmarks } from "./pages/Bookmarks";
 import { PostDetail } from "./pages/PostDetail";
@@ -31,6 +32,14 @@ const AppRoutes: React.FC = () => {
                     element={
                         <PrivateRoute>
                             <Feed />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="/search"
+                    element={
+                        <PrivateRoute>
+                            <Search />
                         </PrivateRoute>
                     }
                 />
