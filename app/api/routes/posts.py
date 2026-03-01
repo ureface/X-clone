@@ -1,6 +1,6 @@
 from starlette.status import HTTP_204_NO_CONTENT
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc
 
@@ -37,6 +37,13 @@ def create_post(
         "created_at": post.created_at,
         "is_liked": is_liked
     }
+
+@router.get("/search", response_model=List[PostResponse])
+def search_posts(
+    q: str = Query(..., min_length=1, max_length=50),
+    db: Session = Depends(get_db)
+):
+    return post_crud.search_posts(db, q)
 
 @router.get("/{post_id}", response_model=PostResponse)
 def get_post(
