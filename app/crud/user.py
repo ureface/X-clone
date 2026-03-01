@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
 
@@ -22,6 +22,9 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
 
 def get_user_by_email_or_username(db: Session, identifier: str) -> Optional[User]:
     return db.query(User).filter(or_(User.email == identifier, User.username == identifier)).first()
+
+def search_users(db: Session, q: str) -> List[User]:
+    return db.query(User).filter(or_(User.username.ilike(f"%{q}%"), User.full_name.ilike(f"%{q}%"))).all()
 
 def create_user(db: Session, user: UserCreate) -> User:
     hashed_password = get_password_hash(user.password)
