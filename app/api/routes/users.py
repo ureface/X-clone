@@ -14,6 +14,8 @@ from app.crud import user as user_crud
 from app.crud import comment as comment_crud
 from app.crud import post as post_crud
 from app.crud import like as like_crud
+from app.crud import follow as follow_crud
+from app.api.dependencies import get_current_user_optional
 from app.crud import bookmark as bookmark_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
@@ -53,6 +55,7 @@ def search_users(
 @router.get("/{username}", response_model=UserProfile)
 def get_user_by_username(
     username: str,
+    current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
     user = user_crud.get_user_by_username(db, username)
@@ -61,6 +64,9 @@ def get_user_by_username(
         raise NotFoundException("User")
 
     stats = user_crud.get_user_stats(db, user.id)
+    is_following = False
+    if current_user:
+        is_following = follow_crud.is_following(db, current_user.id, user.id)
 
     user_dict={
         "id": user.id,
@@ -69,6 +75,7 @@ def get_user_by_username(
         "full_name": user.full_name,
         "bio": user.bio,
         "is_active": user.is_active,
+        "is_following": is_following,
         "created_at": user.created_at,
         "followers_count": stats["followers_count"],
         "following_count": stats["following_count"],
