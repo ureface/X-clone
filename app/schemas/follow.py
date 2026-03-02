@@ -6,8 +6,8 @@ from app.schemas.user import UserResponse
 
 class FollowResponse(BaseModel):
     id: int
-    follower: int
-    followed: int
+    follower_id: int
+    followed_id: int
     created_at: datetime
 
     class Config:
