@@ -30,3 +30,4 @@ class UserProfile(UserResponse):
     followers_count: int = 0
     following_count: int = 0
     posts_count: int = 0
+    is_following: bool = False
