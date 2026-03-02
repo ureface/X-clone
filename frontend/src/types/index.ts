@@ -19,6 +19,7 @@ export interface UserProfile extends UserResponse {
     followers_count: number;
     following_count: number;
     posts_count: number;
+    is_following: boolean;
 }
 
 export interface UserUpdate {

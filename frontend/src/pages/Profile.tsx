@@ -27,6 +27,7 @@ export const Profile: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [followLoading, setFollowLoading] = useState(false);
+    const [isFollowing, setIsFollowing] = useState(false);
 
     const fetchProfile = async () => {
         if (!username) return;
@@ -37,10 +38,11 @@ export const Profile: React.FC = () => {
                 await Promise.all([
                     getUserByUsername(username),
                     getUserPosts(username),
-                    getUserReplies(username!),
-                    getUserLikes(username!),
+                    getUserReplies(username),
+                    getUserLikes(username),
                 ]);
             setProfile(userData);
+            setIsFollowing(userData.is_following);
             setPosts(userPosts);
             setReplies(userReplies);
             setLikes(userLikes);
@@ -61,13 +63,16 @@ export const Profile: React.FC = () => {
 
         setFollowLoading(true);
         try {
-            await followUser(username);
+            if (isFollowing) {
+                await unfollowUser(username);
+                setIsFollowing(false);
+            } else {
+                await followUser(username);
+                setIsFollowing(true);
+            }
             await fetchProfile();
         } catch (err: any) {
-            if (err.response?.status === 400) {
-                await unfollowUser(username);
-                await fetchProfile();
-            }
+            console.error("Follow toggle failed:", err);
         } finally {
             setFollowLoading(false);
         }
@@ -123,9 +128,9 @@ export const Profile: React.FC = () => {
                     <Button
                         onClick={handleFollowToggle}
                         loading={followLoading}
-                        variant="secondary"
+                        variant={isFollowing ? "danger" : "secondary"}
                     >
-                        Follow
+                        {isFollowing ? "Unfollow" : "Follow"}
                     </Button>
                 )}
             </div>
@@ -248,6 +253,7 @@ export const Profile: React.FC = () => {
                         )}
                     </div>
                 )}
+
                 {activeTab === "likes" && (
                     <PostList
                         posts={likes}
