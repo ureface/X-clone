@@ -22,6 +22,7 @@ class UserResponse(UserBase):
     id: int
     is_active: bool
     created_at: datetime
+    profile_image_url: Optional[str] = None
 
     class Config:
         from_attributes = True
