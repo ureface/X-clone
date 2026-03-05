@@ -1,8 +1,11 @@
+import uuid, os, asyncio, shutil
+
 from collections import UserList
 from app.schemas.comment import CommentResponse
 from ast import Not
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -184,6 +187,32 @@ def get_user_likes(
         })
 
     return response
+
+@router.post("/me/avatar", response_model=UserProfile)
+async def update_current_user_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+    extension = os.path.splitext(file.filename or "")[1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Invalid file extension")
+
+    os.makedirs("media/avatars", exist_ok=True)
+    filepath = f"media/avatars/{uuid.uuid4().hex}{extension}"
+    with open(filepath, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+
+    image_url = f"http://localhost:8000/{filepath}"
+    upgrade_avatar = user_crud.update_user_avatar(db, current_user.id, image_url)
+
+    if not upgrade_avatar:
+        raise NotFoundException("User")
+
+    stats = user_crud.get_user_stats(db, current_user.id)
+    return {**upgrade_avatar.__dict__, **stats}
 
 @router.patch("/me", response_model=UserProfile)
 def update_current_user(
