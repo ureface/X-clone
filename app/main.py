@@ -1,4 +1,6 @@
+import os
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, feed, follows, likes, posts, users, bookmarks, comments
@@ -8,6 +10,7 @@ app = FastAPI(
     description="A social media API built with FastAPI",
     version="1.0.0"
 )
+
 
 origins = [
     "http://localhost:8000",
@@ -22,6 +25,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+os.makedirs("media", exist_ok=True)
+
+app.mount(
+    "/media",
+    StaticFiles(directory="media"),
+    name="media"
 )
 
 app.include_router(
