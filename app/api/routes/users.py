@@ -41,6 +41,7 @@ def get_current_user_profile(
         "bio": current_user.bio,
         "is_active": current_user.is_active,
         "created_at": current_user.created_at,
+        "profile_image_url": current_user.profile_image_url,
         "followers_count": stats["followers_count"],
         "following_count": stats["following_count"],
         "posts_count": stats["posts_count"]
@@ -80,6 +81,7 @@ def get_user_by_username(
         "is_active": user.is_active,
         "is_following": is_following,
         "created_at": user.created_at,
+        "profile_image_url": user.profile_image_url,
         "followers_count": stats["followers_count"],
         "following_count": stats["following_count"],
         "posts_count": stats["posts_count"]
