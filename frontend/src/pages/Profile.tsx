@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getUserByUsername } from "../api/users";
+import { getUserByUsername, uploadAvatar } from "../api/users";
 import { getUserPosts } from "../api/posts";
 import { getUserLikes } from "../api/likes";
 import { followUser, unfollowUser } from "../api/follows";
@@ -15,7 +15,7 @@ import "./Profile.css";
 
 export const Profile: React.FC = () => {
     const { username } = useParams<{ username: string }>();
-    const { user: currentUser } = useAuth();
+    const { user: currentUser, refreshUser } = useAuth();
 
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [posts, setPosts] = useState<PostResponse[]>([]);
@@ -28,6 +28,9 @@ export const Profile: React.FC = () => {
     const [error, setError] = useState("");
     const [followLoading, setFollowLoading] = useState(false);
     const [isFollowing, setIsFollowing] = useState(false);
+    const [avatarUploading, setAvatarUploading] = useState(false);
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const fetchProfile = async () => {
         if (!username) return;
@@ -78,6 +81,28 @@ export const Profile: React.FC = () => {
         }
     };
 
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleAvatarChange = async (
+        e: React.ChangeEvent<HTMLInputElement>,
+    ) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setAvatarUploading(true);
+        try {
+            await uploadAvatar(file);
+            await fetchProfile();
+            await refreshUser();
+        } catch (err: any) {
+            alert(err.response?.data?.detail || "Failed to upload avatar");
+        } finally {
+            setAvatarUploading(false);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+    };
+
     if (loading) return <Loading />;
     if (error || !profile)
         return (
@@ -93,6 +118,39 @@ export const Profile: React.FC = () => {
             </div>
 
             <div className="profile-info">
+                <div className="profile-avatar-wrapper">
+                    <div
+                        className={`profile-avatar ${isOwnProfile ? "profile-avatar--editable" : ""}`}
+                        onClick={isOwnProfile ? handleAvatarClick : undefined}
+                        title={isOwnProfile ? "Click to change avatar" : ""}
+                    >
+                        {profile.profile_image_url ? (
+                            <img
+                                src={profile.profile_image_url}
+                                alt={profile.username}
+                                className="profile-avatar__img"
+                            />
+                        ) : (
+                            <div className="profile-avatar__placeholder">
+                                {(profile.full_name ||
+                                    profile.username)[0].toUpperCase()}
+                            </div>
+                        )}
+                        {isOwnProfile && (
+                            <div className="profile-avatar__overlay">
+                                {avatarUploading ? "⏳" : "📷"}
+                            </div>
+                        )}
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        style={{ display: "none" }}
+                        onChange={handleAvatarChange}
+                    />
+                </div>
+
                 <div className="profile-details">
                     <h3 className="profile-name">
                         {profile.full_name || profile.username}

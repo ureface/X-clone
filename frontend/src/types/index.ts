@@ -13,6 +13,7 @@ export interface UserResponse extends UserBase {
     id: number;
     is_active: boolean;
     created_at: string;
+    profile_image_url?: string | null;
 }
 
 export interface UserProfile extends UserResponse {

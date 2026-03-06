@@ -19,3 +19,12 @@ export const updateCurrentUser = async (
     const response = await apiClient.patch("/api/users/me", userData);
     return response.data;
 };
+
+export const uploadAvatar = async (file: File): Promise<UserProfile> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiClient.post("/api/users/me/avatar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+};
