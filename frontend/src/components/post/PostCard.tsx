@@ -129,6 +129,38 @@ export const PostCard: React.FC<PostCardProps> = ({
 
             <div className="post-header">
                 <div className="post-author">
+                    {displayPost.author.profile_image_url ? (
+                        <img
+                            src={displayPost.author.profile_image_url}
+                            alt={displayPost.author.username}
+                            style={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: "50%",
+                                objectFit: "cover",
+                                marginRight: 8,
+                            }}
+                        />
+                    ) : (
+                        <div
+                            style={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: "50%",
+                                backgroundColor: "#1d9bf0",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontWeight: 700,
+                                color: "white",
+                                marginRight: 8,
+                                flexShrink: 0,
+                            }}
+                        >
+                            {(displayPost.author.full_name ||
+                                displayPost.author.username)[0].toUpperCase()}
+                        </div>
+                    )}
                     <span className="author-name">
                         {displayPost.author.full_name ||
                             displayPost.author.username}
