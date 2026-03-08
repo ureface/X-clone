@@ -29,6 +29,7 @@ def get_feed(
     .all()
 
     following_ids = [fid[0] for fid in following_ids]
+    following_ids.append(current_user.id)
     if not following_ids:
         return []
 
