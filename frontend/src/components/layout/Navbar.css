@@ -40,3 +40,27 @@
 .nav-link:hover {
     color: #1d9bf0;
 }
+
+.nav-link--profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.navbar-avatar--placeholder {
+    background-color: #1d9bf0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+    font-size: 13px;
+}

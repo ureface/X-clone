@@ -17,21 +17,6 @@ export const Navbar: React.FC = () => {
                 <div className="nav-links">
                     {user ? (
                         <>
-                            <Link to="/feed" className="nav-link">
-                                Home
-                            </Link>
-                            <Link to="/search" className="nav-link">
-                                Search
-                            </Link>
-                            <Link to="/bookmarks" className="nav-link">
-                                Bookmarks
-                            </Link>
-                            <Link
-                                to={`/profile/${user.username}`}
-                                className="nav-link"
-                            >
-                                Profile
-                            </Link>
                             <Button variant="secondary" onClick={logout}>
                                 Logout
                             </Button>

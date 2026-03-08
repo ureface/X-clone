@@ -3,6 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { useAuth } from "./hooks/useAuth";
 import { Navbar } from "./components/layout/Navbar";
+import { Sidebar } from "./components/layout/Sidebar";
+import { RightSidebar } from "./components/layout/RightSidebar";
+
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Feed } from "./pages/Feed";
@@ -20,55 +23,78 @@ const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({
     return user ? <>{children}</> : <Navigate to="/login" />;
 };
 
+const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const { user } = useAuth();
+    return (
+        <div style={{ display: "flex" }}>
+            {user && <Sidebar />}
+            <div
+                style={{
+                    marginLeft: user ? 260 : 0,
+                    marginRight: user ? 300 : 0,
+                    flex: 1,
+                    display: "flex",
+                    justifyContent: "center",
+                }}
+            >
+                {children}
+            </div>
+            {user && <RightSidebar />}
+        </div>
+    );
+};
+
 const AppRoutes: React.FC = () => {
     return (
         <BrowserRouter>
             <Navbar />
-            <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route
-                    path="/feed"
-                    element={
-                        <PrivateRoute>
-                            <Feed />
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/search"
-                    element={
-                        <PrivateRoute>
-                            <Search />
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/profile/:username"
-                    element={
-                        <PrivateRoute>
-                            <Profile />
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/bookmarks"
-                    element={
-                        <PrivateRoute>
-                            <Bookmarks />
-                        </PrivateRoute>
-                    }
-                />
-                <Route
-                    path="/posts/:postId"
-                    element={
-                        <PrivateRoute>
-                            <PostDetail />
-                        </PrivateRoute>
-                    }
-                />
-                <Route path="/" element={<Navigate to="/feed" />} />
-            </Routes>
+            <Layout>
+                <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route
+                        path="/feed"
+                        element={
+                            <PrivateRoute>
+                                <Feed />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/search"
+                        element={
+                            <PrivateRoute>
+                                <Search />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/profile/:username"
+                        element={
+                            <PrivateRoute>
+                                <Profile />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/bookmarks"
+                        element={
+                            <PrivateRoute>
+                                <Bookmarks />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/posts/:postId"
+                        element={
+                            <PrivateRoute>
+                                <PostDetail />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route path="/" element={<Navigate to="/feed" />} />
+                </Routes>
+            </Layout>
         </BrowserRouter>
     );
 };

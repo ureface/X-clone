@@ -1,6 +1,6 @@
 .profile-container {
-    max-width: 600px;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     border-left: 1px solid #2f3336;
     border-right: 1px solid #2f3336;
     min-height: 100vh;

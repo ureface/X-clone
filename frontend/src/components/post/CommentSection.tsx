@@ -3,6 +3,7 @@ import { CommentResponse } from "../../types";
 import { getComments, createComment, deleteComment } from "../../api/comments";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
+import { Link } from "react-router-dom";
 
 interface CommentSectionProps {
     postId: number;
@@ -107,8 +108,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ postId }) => {
                                 fontSize: "14px",
                             }}
                         >
-                            {comment.author.full_name ||
-                                comment.author.username}
+                            <Link
+                                to={`/profile/${comment.author.username}`}
+                                style={{
+                                    fontWeight: 700,
+                                    color: "#e7e9ea",
+                                    fontSize: "14px",
+                                    textDecoration: "none",
+                                }}
+                            >
+                                {comment.author.full_name ||
+                                    comment.author.username}
+                            </Link>
                         </span>
                         <div
                             style={{
