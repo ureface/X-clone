@@ -64,3 +64,56 @@
     color: white;
     font-size: 13px;
 }
+
+.dot-menu {
+    position: relative;
+}
+
+.dot-menu__trigger {
+    background: transparent;
+    border: none;
+    color: #e7e9ea;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 50%;
+    line-height: 1;
+    transition: background-color 0.2s;
+}
+
+.dot-menu__trigger:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dot-menu__dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background-color: #000;
+    border: 1px solid #2f3336;
+    border-radius: 12px;
+    min-width: 160px;
+    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+    z-index: 200;
+    overflow: hidden;
+}
+
+.dot-menu__item {
+    width: 100%;
+    padding: 14px 16px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: #e7e9ea;
+}
+
+.dot-menu__item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dot-menu__item--danger {
+    color: #f4212e;
+}

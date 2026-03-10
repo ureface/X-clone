@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { PostResponse } from "../../types";
 import { likePost, unlikePost } from "../../api/likes";
 import { deletePost, retweetPost, unretweetPost } from "../../api/posts";
@@ -41,6 +41,22 @@ export const PostCard: React.FC<PostCardProps> = ({
     );
     const [isBookmarking, setIsBookmarking] = useState(false);
     const [showComments, setShowComments] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(e.target as Node)
+            ) {
+                setMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     const handleLike = async () => {
         if (!user) return;
@@ -102,6 +118,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         if (!window.confirm("Are you sure you want to delete this post?"))
             return;
         setIsDeleting(true);
+        setMenuOpen(false);
         try {
             await deletePost(displayPost.id);
             onDelete?.();
@@ -187,14 +204,28 @@ export const PostCard: React.FC<PostCardProps> = ({
                         · {formatDate(displayPost.created_at)}
                     </span>
                 </div>
+
                 {isOwnPost && (
-                    <button
-                        className="delete-btn"
-                        onClick={handleDelete}
-                        disabled={isDeleting}
-                    >
-                        {isDeleting ? "..." : "🗑️"}
-                    </button>
+                    <div className="post-dot-menu" ref={menuRef}>
+                        <button
+                            className="post-dot-menu__trigger"
+                            onClick={() => setMenuOpen((prev) => !prev)}
+                            aria-label="Post options"
+                        >
+                            ⋮
+                        </button>
+                        {menuOpen && (
+                            <div className="post-dot-menu__dropdown">
+                                <button
+                                    className="post-dot-menu__item post-dot-menu__item--danger"
+                                    onClick={handleDelete}
+                                    disabled={isDeleting}
+                                >
+                                    {isDeleting ? "Deleting..." : "🗑️ Delete"}
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 )}
             </div>
 

@@ -1,11 +1,26 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { Button } from "../common/Button";
 import "./Navbar.css";
 
 export const Navbar: React.FC = () => {
     const { user, logout } = useAuth();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(e.target as Node)
+            ) {
+                setMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     return (
         <nav className="navbar">
@@ -13,13 +28,31 @@ export const Navbar: React.FC = () => {
                 <Link to="/feed" className="logo">
                     𝕏
                 </Link>
-
                 <div className="nav-links">
                     {user ? (
                         <>
-                            <Button variant="secondary" onClick={logout}>
-                                Logout
-                            </Button>
+                            <div className="dot-menu" ref={menuRef}>
+                                <button
+                                    className="dot-menu__trigger"
+                                    onClick={() => setMenuOpen((prev) => !prev)}
+                                    aria-label="More options"
+                                >
+                                    ⋮
+                                </button>
+                                {menuOpen && (
+                                    <div className="dot-menu__dropdown">
+                                        <button
+                                            className="dot-menu__item dot-menu__item--danger"
+                                            onClick={() => {
+                                                logout();
+                                                setMenuOpen(false);
+                                            }}
+                                        >
+                                            Logout
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         </>
                     ) : (
                         <>
