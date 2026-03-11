@@ -6,7 +6,7 @@ import { bookmarkPost, unbookmarkPost } from "../../api/bookmarks";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
 import { CommentSection } from "./CommentSection";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./PostCard.css";
 
 interface PostCardProps {
@@ -25,6 +25,7 @@ export const PostCard: React.FC<PostCardProps> = ({
     onBookmarkToggle,
 }) => {
     const { user } = useAuth();
+    const navigate = useNavigate();
 
     const isRetweet = !!post.original_post;
     const displayPost = isRetweet ? post.original_post! : post;
@@ -149,6 +150,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 <div className="post-author">
                     <Link
                         to={`/profile/${displayPost.author.username}`}
+                        onClick={(e) => e.stopPropagation()}
                         style={{
                             display: "flex",
                             alignItems: "center",
@@ -229,7 +231,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                 )}
             </div>
 
-            <div className="post-content">
+            <div
+                className="post-content"
+                onClick={() => navigate(`/posts/${displayPost.id}`)}
+                style={{ cursor: "pointer", padding: "4px 0 8px" }}
+            >
                 <p>{displayPost.content}</p>
             </div>
 

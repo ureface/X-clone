@@ -33,8 +33,8 @@ export const PostDetail: React.FC = () => {
     return (
         <div
             style={{
-                maxWidth: "600px",
-                margin: "0 auto",
+                width: "100%",
+                margin: 0,
                 borderLeft: "1px solid #2f3336",
                 borderRight: "1px solid #2f3336",
                 minHeight: "100vh",
