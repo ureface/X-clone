@@ -36,7 +36,7 @@ class User(Base):
 
     followers = relationship(
         "Follow",
-        foreign_keys="Follow.follower_id",
+        foreign_keys="Follow.followed_id",
         back_populates="followed",
         cascade="all, delete-orphan"
     )
