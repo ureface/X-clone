@@ -6,6 +6,12 @@ class Settings(BaseSettings):
     ALGORITHMS: list[str] = ["HS256"]
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
+    smtp_host: str = "localhost"
+    smtp_port: int = 8025
+    smtp_user: str
+    smtp_user_tls: bool = False
+    smtp_user_ssl: bool = False
+
     class Config:
         env_file = ".env"
         case_sensitive = False
