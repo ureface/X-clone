@@ -18,6 +18,8 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
+    reset_token: Mapped[str | None] = mapped_column(String, nullable=True)
+
     profile_image_url = Column(String, nullable=True)
 
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
