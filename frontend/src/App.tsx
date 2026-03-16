@@ -14,6 +14,8 @@ import { Profile } from "./pages/Profile";
 import { Bookmarks } from "./pages/Bookmarks";
 import { PostDetail } from "./pages/PostDetail";
 import { Loading } from "./components/common/Loading";
+import { ResetPassword } from "./pages/ResetPassword";
+import { Settings } from "./pages/Settings";
 
 const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({
     children,
@@ -60,11 +62,20 @@ const AppRoutes: React.FC = () => {
                             </PrivateRoute>
                         }
                     />
+                    <Route path="/reset-password" element={<ResetPassword />} />
                     <Route
                         path="/search"
                         element={
                             <PrivateRoute>
                                 <Search />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings"
+                        element={
+                            <PrivateRoute>
+                                <Settings />
                             </PrivateRoute>
                         }
                     />
