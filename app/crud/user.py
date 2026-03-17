@@ -1,4 +1,5 @@
 import smtplib, secrets
+from datetime import datetime, timedelta, UTC
 from pydantic import EmailStr
 from typing import Optional, List
 from sqlalchemy.orm import Session
@@ -19,11 +20,14 @@ def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
     return db.query(User).filter(User.email == email).first()
 
-def generate_reset_token(db: Session, user_id: int) -> str:
+def generate_email_change_token(db: Session, user_id: int, new_email: str) -> str:
     token = secrets.token_urlsafe(32)
     user = get_user_by_id(db, user_id)
-    user.reset_token = token
+    user.email_change_token = token
+    user.email_change_new = new_email
+    user.email_change_expires = datetime.now(UTC) + timedelta(minutes=10)
     db.commit()
+
     return token
 
 def get_user_by_username(db: Session, username: str) -> Optional[User]:
@@ -34,6 +38,9 @@ def get_user_by_email_or_username(db: Session, identifier: str) -> Optional[User
 
 def get_user_by_reset_token(db: Session, token: str) -> Optional[User]:
     return db.query(User).filter(User.reset_token == token).first()
+
+def get_user_by_email_change_token(db: Session, token: str) -> Optional[User]:
+    return db.query(User).filter(User.email_change_token == token).first()
 
 def search_users(db: Session, q: str) -> List[User]:
     return db.query(User).filter(or_(User.username.ilike(f"%{q}%"), User.full_name.ilike(f"%{q}%"))).all()
