@@ -1,3 +1,4 @@
+from datetime import datetime
 from sqlalchemy import Column, Integer, String, DateTime, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
 from sqlalchemy.orm import relationship
@@ -19,7 +20,9 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     reset_token: Mapped[str | None] = mapped_column(String, nullable=True)
-
+    email_change_token: Mapped[str | None] = mapped_column(String, nullable=True)
+    email_change_new: Mapped[str | None] = mapped_column(String, nullable=True)
+    email_change_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     profile_image_url = Column(String, nullable=True)
 
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
