@@ -1,13 +1,13 @@
-from fastapi import Depends, HTTPException, status, APIRouter
+from fastapi import Depends, HTTPException, status, APIRouter, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import verify_password, create_access_token, get_password_hash
-from app.schemas.auth import Token, LoginRequest, EmailReset, ForgotPasswordRequest, ResetPasswordConfirm
+from app.schemas.auth import Token, LoginRequest, EmailReset, ForgotPasswordRequest, ResetPasswordConfirm, EmailResetConfirm
 from app.schemas.user import UserCreate, UserResponse
 from app.api.dependencies import get_current_user
 from app.models.user import User
-from app.utils.email import send_reset_email
+from app.utils.email import send_reset_email, send_email_change_verification
 from app.crud import user as user_crud
 from app.utils.exceptions import UserAlreadyExistsException, InvalidCredentialsException
 
@@ -61,7 +61,7 @@ def login(
 
 @router.post("/reset-email")
 def reset_email(
-    login_data: EmailReset,
+    login_data: EmailResetConfirm,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -75,10 +75,30 @@ def reset_email(
     if existing:
         raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail="Email already in use")
 
-    current_user.email = login_data.new_email
+    reset_token = user_crud.generate_email_change_token(db, current_user.id, login_data.new_email)
+
+    send_email_change_verification(login_data.new_email, reset_token)
+
+    return {"message": "Verification email sent"}
+
+@router.get("/reset-email/confirm")
+def verify_email_reset(
+    token: str = Query(...),
+    db: Session = Depends(get_db)
+):
+    user = user_crud.get_user_by_email_change_token(db, token)
+
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+
+    user.email = user.email_change_new
+    user.email_change_token = None
+    user.email_change_new = None
+    user.email_change_expires = None
+
     db.commit()
 
-    return {"message": "Email updated"}
+    return {"message": "Email changed successfully"}
 
 @router.post("/reset-password")
 def request_reset_password(
