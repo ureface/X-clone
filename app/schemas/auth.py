@@ -13,6 +13,9 @@ class LoginRequest(BaseModel):
 
 class EmailReset(BaseModel):
     current_password: str = Field(min_length=6)
+
+class EmailResetConfirm(BaseModel):
+    current_password: str = Field(min_length=6)
     new_email: EmailStr = Field(max_length=64)
 
 class ForgotPasswordRequest(BaseModel):
