@@ -1,6 +1,7 @@
+import os, uuid, shutil
 from starlette.status import HTTP_204_NO_CONTENT
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc
 
@@ -19,11 +20,27 @@ router = APIRouter()
 
 @router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 def create_post(
-    post_data: PostCreate,
+    content: str = Form(...),
+    file: Optional[UploadFile] = File(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    post = post_crud.create_post(db, post_data, current_user.id)
+    post_data = PostCreate(content=content)
+    image_url = None
+
+    ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+    if file:
+        extension = os.path.splitext(file.filename or "")[1].lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid file type")
+        os.makedirs("media/post_images", exist_ok=True)
+        filepath = f"media/post_images/{uuid.uuid4().hex}{extension}"
+        image_url = f"http://localhost:8000/{filepath}"
+        with open(filepath, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+
+    post = post_crud.create_post(db, post_data, current_user.id, image_url)
 
     like_count = post_crud.get_post_like_count(db, post.id)
     is_liked = False
@@ -33,6 +50,7 @@ def create_post(
         "content": post.content,
         "author_id": post.author_id,
         "author": post.author,
+        "image_url": post.image_url,
         "likes_count": like_count,
         "created_at": post.created_at,
         "is_liked": is_liked
@@ -71,6 +89,7 @@ def get_post(
         "id": post.id,
         "content": post.content,
         "author_id": post.author_id,
+        "image_url": post.image_url,
         "author": post.author,
         "likes_count": like_count,
         "created_at": post.created_at,
@@ -90,6 +109,7 @@ def get_post(
             "id": post.original_post.id,
             "content": post.original_post.content,
             "author_id": post.original_post.author_id,
+            "image_url": post.original_post.image_url,
             "author": post.original_post.author,
             "likes_count": orig_like_count,
             "created_at": post.original_post.created_at,
@@ -133,6 +153,7 @@ def get_user_posts(
                 "id": post.id,
                 "content": post.content,
                 "author_id": post.author_id,
+                "image_url": post.image_url,
                 "author": post.author,
                 "likes_count": 0,
                 "created_at": post.created_at,
@@ -144,6 +165,7 @@ def get_user_posts(
                     "id": original.id,
                     "content": original.content,
                     "author_id": original.author_id,
+                    "image_url": original.image_url,
                     "author": original.author,
                     "likes_count": like_count,
                     "created_at": original.created_at,
