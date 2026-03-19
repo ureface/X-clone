@@ -19,6 +19,7 @@ class PostResponse(PostBase):
     created_at: datetime
     is_liked: bool = False
     original_post_id: Optional[int] = None
+    image_url: Optional[str] = None
     is_retweeted_by_me: bool = False
     is_retweet: bool = False
     original_post: Optional['PostResponse'] = None
