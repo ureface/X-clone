@@ -8,10 +8,11 @@ from app.models.follow import Follow
 from app.schemas.post import PostCreate, PostRetweet
 
 
-def create_post(db: Session, post: PostCreate, author_id: int) -> Post:
+def create_post(db: Session, post: PostCreate, author_id: int, image_url: Optional[str]) -> Post:
     db_post = Post(
         content=post.content,
-        author_id=author_id
+        author_id=author_id,
+        image_url=image_url
     )
 
     db.add(db_post)
@@ -19,7 +20,6 @@ def create_post(db: Session, post: PostCreate, author_id: int) -> Post:
     db.refresh(db_post)
 
     return db_post
-
 
 def get_post_by_id(db: Session, post_id: int) -> Optional[Post]:
     return db.query(Post).filter(Post.id == post_id).first()
@@ -31,7 +31,6 @@ def search_posts(db: Session, content: str) -> List[Post]:
 
 def get_posts_by_user(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> List[Post]:
     return db.query(Post).filter(Post.author_id == user_id).order_by(desc(Post.created_at)).offset(skip).limit(limit).all()
-
 
 def retweet_post(db: Session, original_post_id: int, user_id: int):
     original_post = get_post_by_id(db, original_post_id)
