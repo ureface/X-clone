@@ -8,6 +8,7 @@ class PostBase(BaseModel):
     content: str = Field(..., min_length=1, max_length=280)
 
 class PostCreate(PostBase):
+    image_url: Optional[str] = None
     pass
 
 
