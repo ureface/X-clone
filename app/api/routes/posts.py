@@ -8,7 +8,6 @@ from sqlalchemy import desc
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, get_current_user_optional
 from app.schemas.post import PostCreate, PostResponse
-from app.schemas.user import UserResponse
 from app.crud import post as post_crud
 from app.crud import user as user_crud
 from app.crud import bookmark as bookmark_crud
@@ -21,26 +20,27 @@ router = APIRouter()
 @router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 def create_post(
     content: str = Form(...),
-    file: Optional[UploadFile] = File(None),
+    file: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     post_data = PostCreate(content=content)
-    image_url = None
+    image_url = []
 
     ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
-    if file:
-        extension = os.path.splitext(file.filename or "")[1].lower()
+    for f in file:
+        extension = os.path.splitext(f.filename or "")[1].lower()
         if extension not in ALLOWED_EXTENSIONS:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid file type")
         os.makedirs("media/post_images", exist_ok=True)
         filepath = f"media/post_images/{uuid.uuid4().hex}{extension}"
-        image_url = f"http://localhost:8000/{filepath}"
-        with open(filepath, "wb") as f:
-            shutil.copyfileobj(file.file, f)
+        image_url.append(f"http://localhost:8000/{filepath}")
+        with open(filepath, "wb") as out:
+            shutil.copyfileobj(f.file, out)
 
-    post = post_crud.create_post(db, post_data, current_user.id, image_url)
+    post = post_crud.create_post(db, post_data, current_user.id)
+    post_crud.save_post_images(db, post.id, image_url)
 
     like_count = post_crud.get_post_like_count(db, post.id)
     is_liked = False
@@ -50,7 +50,7 @@ def create_post(
         "content": post.content,
         "author_id": post.author_id,
         "author": post.author,
-        "image_url": post.image_url,
+        "images": image_url,
         "likes_count": like_count,
         "created_at": post.created_at,
         "is_liked": is_liked
