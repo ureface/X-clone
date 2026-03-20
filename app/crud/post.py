@@ -5,14 +5,14 @@ from sqlalchemy import desc
 from app.models.like import Like
 from app.models.post import Post
 from app.models.follow import Follow
-from app.schemas.post import PostCreate, PostRetweet
+from app.schemas.post import PostCreate,  PostRetweet
+from app.models.post_images import PostImage
 
 
-def create_post(db: Session, post: PostCreate, author_id: int, image_url: Optional[str]) -> Post:
+def create_post(db: Session, post: PostCreate, author_id: int) -> Post:
     db_post = Post(
         content=post.content,
         author_id=author_id,
-        image_url=image_url
     )
 
     db.add(db_post)
@@ -20,6 +20,15 @@ def create_post(db: Session, post: PostCreate, author_id: int, image_url: Option
     db.refresh(db_post)
 
     return db_post
+
+def save_post_images(db: Session, post_id: int, image_url: List[str]):
+    for url in image_url:
+        post_image = PostImage(
+            post_id=post_id,
+            image_url=url
+        )
+        db.add(post_image)
+    db.commit()
 
 def get_post_by_id(db: Session, post_id: int) -> Optional[Post]:
     return db.query(Post).filter(Post.id == post_id).first()
