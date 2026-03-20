@@ -52,7 +52,7 @@ def get_feed(
             "id": post.id,
             "content": post.content,
             "author_id": post.author_id,
-            "image_url": post.image_url,
+            "images": [],
             "author": post.author,
             "likes_count": like_count,
             "created_at": post.created_at,
