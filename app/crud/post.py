@@ -5,6 +5,7 @@ from sqlalchemy import desc
 from app.models.like import Like
 from app.models.post import Post
 from app.models.follow import Follow
+from app.models.bookmark import Bookmark
 from app.schemas.post import PostCreate,  PostRetweet
 from app.models.post_images import PostImage
 
@@ -35,7 +36,7 @@ def get_post_by_id(db: Session, post_id: int) -> Optional[Post]:
 
 
 def search_posts(db: Session, content: str) -> List[Post]:
-    return db.query(Post).filter(Post.content.ilike(f"%{content}%")).all()
+    return db.query(Post).filter(Post.content.ilike(f"%{content}%")).order_by(desc(Post.created_at)).all()
 
 
 def get_posts_by_user(db: Session, user_id: int, skip: int = 0, limit: int = 20) -> List[Post]:
@@ -71,6 +72,12 @@ def is_post_retweeted_by_user(db: Session, post_id: int, user_id: int) -> bool:
     return db.query(Post).filter(
         Post.author_id == user_id,
         Post.original_post_id == post_id
+    ).first() is not None
+
+def is_post_bookmarked_by_user(db: Session, post_id: int, user_id: int) -> bool:
+    return db.query(Bookmark).filter(
+        Bookmark.user_id == user_id,
+        Bookmark.post_id == post_id
     ).first() is not None
 
 def unretweet_post(db: Session, original_post_id: int, user_id: int) -> bool:
