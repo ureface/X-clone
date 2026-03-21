@@ -64,7 +64,7 @@ def get_bookmarks(
             "id": post.id,
             "content": post.content,
             "author_id": post.author_id,
-            "images": [],
+            "images": [img.image_url for img in post.post_images],
             "author": post.author,
             "likes_count": like_count,
             "created_at": post.created_at,
