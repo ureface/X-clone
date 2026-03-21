@@ -21,8 +21,9 @@ class PostResponse(PostBase):
     likes_count: int = 0
     created_at: datetime
     is_liked: bool = False
+    is_bookmarked: bool = False
     original_post_id: Optional[int] = None
-    images: List[PostImageResponse]
+    images: List[str] = []
     is_retweeted_by_me: bool = False
     is_retweet: bool = False
     original_post: Optional['PostResponse'] = None
