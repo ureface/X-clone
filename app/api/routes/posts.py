@@ -41,27 +41,94 @@ def create_post(
 
     post = post_crud.create_post(db, post_data, current_user.id)
     post_crud.save_post_images(db, post.id, image_url)
+    db.refresh(post)
 
     like_count = post_crud.get_post_like_count(db, post.id)
     is_liked = False
+    is_bookmarked = False
 
     return {
         "id": post.id,
         "content": post.content,
         "author_id": post.author_id,
         "author": post.author,
-        "images": image_url,
+        "images": [img.image_url for img in post.post_images],
         "likes_count": like_count,
         "created_at": post.created_at,
-        "is_liked": is_liked
+        "is_liked": is_liked,
+        "is_bookmarked": is_bookmarked
     }
 
 @router.get("/search", response_model=List[PostResponse])
 def search_posts(
     q: str = Query(..., min_length=1, max_length=50),
+    current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
-    return post_crud.search_posts(db, q)
+    posts = post_crud.search_posts(db, q)
+
+    response = []
+
+    for post in posts:
+        if post.original_post_id and post.original_post:
+            original = post.original_post
+            like_count = post_crud.get_post_like_count(db, post.id)
+            is_liked = False
+            is_bookmarked = False
+
+            if current_user:
+                is_liked = post_crud.is_post_liked_by_user(db, original.id, current_user.id)
+                is_bookmarked = post_crud.is_post_bookmarked_by_user(db, original.id, current_user.id)
+
+            response.append({
+                "id": post.id,
+                "content": post.content,
+                "author_id": post.author_id,
+                "images": [img.image_url for img in post.post_images],
+                "author": post.author,
+                "likes_count": 0,
+                "created_at": post.created_at,
+                "is_liked": is_liked,
+                "is_bookmarked": is_bookmarked,
+                "original_post_id": original.id,
+                "original_post": {
+                    "id": original.id,
+                    "content": original.content,
+                    "author_id": original.author_id,
+                    "images": [img.image_url for img in post.original_post.post_images],
+                    "author": original.author,
+                    "likes_count": like_count,
+                    "created_at": original.created_at,
+                    "is_liked": is_liked,
+                    "is_bookmarked": is_bookmarked,
+                    "original_post_id": None,
+                    "original_post": None
+                }
+            })
+        else:
+            like_count = post_crud.get_post_like_count(db, post.id)
+            is_liked = False
+            is_bookmarked = False
+
+            if current_user:
+                is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+                is_bookmarked = post_crud.is_post_bookmarked_by_user(db, post.id, current_user.id)
+
+            response.append({
+                "id": post.id,
+                "content": post.content,
+                "author_id": post.author_id,
+                "images": [img.image_url for img in post.post_images],
+                "author": post.author,
+                "likes_count": like_count,
+                "created_at": post.created_at,
+                "is_liked": is_liked,
+                "is_bookmarked": is_bookmarked,
+                "original_post_id": None,
+                "original_post": None
+            })
+
+    return response
 
 @router.get("/{post_id}", response_model=PostResponse)
 def get_post(
@@ -89,7 +156,7 @@ def get_post(
         "id": post.id,
         "content": post.content,
         "author_id": post.author_id,
-        "image_url": post.image_url,
+        "images": [img.image_url for img in post.post_images],
         "author": post.author,
         "likes_count": like_count,
         "created_at": post.created_at,
@@ -109,7 +176,7 @@ def get_post(
             "id": post.original_post.id,
             "content": post.original_post.content,
             "author_id": post.original_post.author_id,
-            "image_url": post.original_post.image_url,
+            "images": [img.image_url for img in post.original_post.post_images],
             "author": post.original_post.author,
             "likes_count": orig_like_count,
             "created_at": post.original_post.created_at,
@@ -153,7 +220,7 @@ def get_user_posts(
                 "id": post.id,
                 "content": post.content,
                 "author_id": post.author_id,
-                "image_url": post.image_url,
+                "images": [img.image_url for img in post.post_images],
                 "author": post.author,
                 "likes_count": 0,
                 "created_at": post.created_at,
@@ -165,7 +232,7 @@ def get_user_posts(
                     "id": original.id,
                     "content": original.content,
                     "author_id": original.author_id,
-                    "image_url": original.image_url,
+                    "images": [img.image_url for img in post.original_post.post_images],
                     "author": original.author,
                     "likes_count": like_count,
                     "created_at": original.created_at,
@@ -179,20 +246,24 @@ def get_user_posts(
         else:
             like_count = post_crud.get_post_like_count(db, post.id)
             is_liked = False
+            is_bookmarked = False
             is_retweeted_by_me = False
 
             if current_user:
                 is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+                is_bookmarked = post_crud.is_post_bookmarked_by_user(db, post.id, current_user.id)
                 is_retweeted_by_me = post_crud.is_post_retweeted_by_user(db, post.id, current_user.id)
 
             response.append({
                 "id": post.id,
                 "content": post.content,
                 "author_id": post.author_id,
+                "images": [img.image_url for img in post.post_images],
                 "author": post.author,
                 "likes_count": like_count,
                 "created_at": post.created_at,
                 "is_liked": is_liked,
+                "is_bookmarked": is_bookmarked,
                 "is_retweeted_by_me": is_retweeted_by_me,
                 "original_post_id": None,
                 "original_post": None
