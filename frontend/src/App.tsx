@@ -13,6 +13,7 @@ import { Search } from "./pages/Search";
 import { Profile } from "./pages/Profile";
 import { Bookmarks } from "./pages/Bookmarks";
 import { PostDetail } from "./pages/PostDetail";
+import { PostPhoto } from "./pages/PostPhoto";
 import { Loading } from "./components/common/Loading";
 import { ResetPassword } from "./pages/ResetPassword";
 import { Settings } from "./pages/Settings";
@@ -100,6 +101,14 @@ const AppRoutes: React.FC = () => {
                         element={
                             <PrivateRoute>
                                 <PostDetail />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/posts/:postId/photo/:index"
+                        element={
+                            <PrivateRoute>
+                                <PostPhoto />
                             </PrivateRoute>
                         }
                     />

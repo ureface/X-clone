@@ -17,6 +17,9 @@ export const Search: React.FC = () => {
         if (!q.trim()) return;
 
         setLoading(true);
+        setPosts([]);
+        setUsers([]);
+
         try {
             const [usersData, postsData] = await Promise.all([
                 searchUsers(q),

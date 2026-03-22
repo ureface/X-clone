@@ -6,6 +6,7 @@ import { bookmarkPost, unbookmarkPost } from "../../api/bookmarks";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate } from "../../utils/formatDate";
 import { CommentSection } from "./CommentSection";
+import { ImageGrid } from "./ImageGrid";
 import { Link, useNavigate } from "react-router-dom";
 import "./PostCard.css";
 
@@ -44,6 +45,21 @@ export const PostCard: React.FC<PostCardProps> = ({
     const [showComments, setShowComments] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+
+    const images = displayPost.images ?? [];
+
+    useEffect(() => {
+        setIsLiked(displayPost.is_liked);
+        setLikesCount(displayPost.likes_count);
+        setIsBookmarked(displayPost.is_bookmarked ?? false);
+        setIsRetweetedByMe(displayPost.is_retweeted_by_me ?? false);
+    }, [
+        displayPost.id,
+        displayPost.is_liked,
+        displayPost.likes_count,
+        displayPost.is_bookmarked,
+        displayPost.is_retweeted_by_me,
+    ]);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -128,6 +144,10 @@ export const PostCard: React.FC<PostCardProps> = ({
         } finally {
             setIsDeleting(false);
         }
+    };
+
+    const handleImageClick = (index: number) => {
+        navigate(`/posts/${displayPost.id}/photo/${index}`);
     };
 
     const isOwnPost = user?.id === post.author_id && !isRetweet;
@@ -237,6 +257,12 @@ export const PostCard: React.FC<PostCardProps> = ({
                 style={{ cursor: "pointer", padding: "4px 0 8px" }}
             >
                 <p>{displayPost.content}</p>
+                {images.length > 0 && (
+                    <ImageGrid
+                        images={images}
+                        onImageClick={handleImageClick}
+                    />
+                )}
             </div>
 
             <div className="post-actions">

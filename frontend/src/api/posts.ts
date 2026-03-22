@@ -3,8 +3,16 @@ import { PostCreate, PostResponse } from "../types";
 
 export const createPost = async (
     postData: PostCreate,
+    imageFiles?: File[],
 ): Promise<PostResponse> => {
-    const response = await apiClient.post("/api/posts/", postData);
+    const formData = new FormData();
+    formData.append("content", postData.content);
+    if (imageFiles) {
+        imageFiles.forEach((file) => formData.append("file", file));
+    }
+    const response = await apiClient.post("/api/posts/", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
 };
 

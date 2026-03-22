@@ -41,7 +41,7 @@ export const PostList: React.FC<PostListProps> = ({
         <div>
             {posts.map((post) => (
                 <PostCard
-                    key={post.id}
+                    key={`${post.id}-${post.is_liked}-${post.likes_count}`}
                     post={post}
                     onDelete={onPostDelete}
                     onLikeToggle={onLikeToggle}

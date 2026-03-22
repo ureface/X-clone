@@ -47,6 +47,7 @@ export interface PostResponse {
     id: number;
     content: string;
     author_id: number;
+    images: string[];
     author: UserResponse;
     likes_count: number;
     is_liked: boolean;
