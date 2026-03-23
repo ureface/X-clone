@@ -33,16 +33,31 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             {user && <Sidebar />}
             <div
                 style={{
-                    marginLeft: user ? 260 : 0,
-                    marginRight: user ? 300 : 0,
+                    marginLeft: user ? "clamp(0px, 260px, 260px)" : 0,
+                    marginRight: user ? "clamp(0px, 300px, 300px)" : 0,
                     flex: 1,
                     display: "flex",
                     justifyContent: "center",
+                    minWidth: 0,
                 }}
+                className={user ? "main-content" : ""}
             >
                 {children}
             </div>
             {user && <RightSidebar />}
+            <style>{`
+                @media (max-width: 1023px) {
+                    .main-content {
+                        margin-left: 0 !important;
+                        margin-right: 0 !important;
+                    }
+                }
+                @media (min-width: 768px) and (max-width: 1023px) {
+                    .main-content {
+                        margin-right: 0 !important;
+                    }
+                }
+            `}</style>
         </div>
     );
 };

@@ -8,6 +8,7 @@
     border-left: 1px solid #2f3336;
     background-color: #000;
     z-index: 99;
+    overflow-y: auto;
 }
 
 .right-sidebar-search {
@@ -92,4 +93,10 @@
     font-size: 14px;
     padding: 12px;
     margin: 0;
+}
+
+@media (max-width: 1023px) {
+    .right-sidebar {
+        display: none;
+    }
 }
