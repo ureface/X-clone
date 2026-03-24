@@ -150,7 +150,7 @@ def get_post(
 
     if current_user:
         is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
-        is_bookmarked = bookmark_crud.is_bookmarked(db, post.id, current_user.id)
+        is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, post.id)
 
     result = {
         "id": post.id,
