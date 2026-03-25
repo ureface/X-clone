@@ -32,6 +32,10 @@ class User(Base):
 
     comments = relationship("Comment", back_populates="author", cascade="all, delete-orphan")
 
+    messages = relationship("Message", back_populates="author", cascade="all, delete-orphan")
+
+    chat_member = relationship("ChatMember", back_populates="user")
+
     following = relationship(
         "Follow",
         foreign_keys="Follow.follower_id",
