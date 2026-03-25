@@ -5,3 +5,6 @@ from app.models.like import Like
 from app.models.bookmark import Bookmark
 from app.models.comment import Comment
 from app.models.post_images import PostImage
+from app.models.chat import Chat
+from app.models.message import Message
+from app.models.chat_member import ChatMember
