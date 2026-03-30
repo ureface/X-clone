@@ -11,5 +11,5 @@ class ChatMember(Base):
     chat_id = Column(Integer, ForeignKey("chats.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
-    chat = relationship("Chat", back_populates="chat_member")
+    chat = relationship("Chat", back_populates="members")
     user = relationship("User", back_populates="chat_member")
