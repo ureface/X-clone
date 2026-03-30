@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, feed, follows, likes, posts, users, bookmarks, comments
+from app.api.routes import auth, feed, follows, likes, posts, users, bookmarks, comments, chats
 
 app = FastAPI(
     title="X Clone API",
@@ -76,6 +76,12 @@ app.include_router(
     comments.router,
     prefix="/api",
     tags=["Comments"]
+)
+
+app.include_router(
+    chats.router,
+    prefix="/api/chats",
+    tags=["Chats"]
 )
 
 app.include_router(
