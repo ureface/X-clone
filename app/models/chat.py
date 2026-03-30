@@ -14,4 +14,4 @@ class Chat(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
-    chat_member = relationship("ChatMember", back_populates="chat", cascade="all, delete-orphan")
+    members = relationship("ChatMember", back_populates="chat", cascade="all, delete-orphan")
