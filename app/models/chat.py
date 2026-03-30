@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, DateTime
+from sqlalchemy import Column, Integer, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 
@@ -10,7 +10,8 @@ class Chat(Base):
 
     id = Column(Integer, primary_key=True, nullable=False)
 
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    messages = relationship("Message", back_populates="chat")
-    chat_member = relationship("ChatMember", back_populates="chat")
+    messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
+    chat_member = relationship("ChatMember", back_populates="chat", cascade="all, delete-orphan")
