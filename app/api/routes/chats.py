@@ -18,10 +18,10 @@ def create_chat(
     db: Session = Depends(get_db)
 ):
     new_chat = chat_crud.create_chat(db, current_user.id)
-    chat_member_crud.add_chat_member(db, new_chat.id, current_user.id)
+    chat_member_crud.add_chat_member(db, new_chat.id, current_user.id, is_admin=True)
 
     for user_id in chat_data.user_ids:
-        chat_member_crud.add_chat_member(db, new_chat.id, user_id)
+        chat_member_crud.add_chat_member(db, new_chat.id, user_id, is_admin=False)
 
     return new_chat
 
@@ -62,7 +62,7 @@ def remove_chat(
         raise NotFoundException("Chat")
 
     is_member = chat_member_crud.get_chat_member(db, chat_id, current_user.id)
-    if not is_member:
+    if not is_member or not bool(is_member.is_admin):
         raise ForbiddenException()
 
     db.delete(current_chat)
