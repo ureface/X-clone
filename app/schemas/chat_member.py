@@ -3,14 +3,15 @@ from pydantic import BaseModel
 from app.schemas.user import UserResponse
 
 
-class ChatMember(BaseModel):
+class ChatMemberBase(BaseModel):
     chat_id: int
     user_id: int
+    is_admin: bool
 
-class ChatCreate(ChatMember):
+class ChatMemberCreate(ChatMemberBase):
     pass
 
-class ChatMemberResponse(ChatMember):
+class ChatMemberResponse(ChatMemberBase):
     user: UserResponse
 
     class Config:
