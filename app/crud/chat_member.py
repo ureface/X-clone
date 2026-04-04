@@ -20,6 +20,16 @@ def get_chat_members(db: Session, chat_id: int) -> List[ChatMember]:
 def get_chat_member(db: Session, chat_id: int, user_id: int) -> Optional[ChatMember]:
     return db.query(ChatMember).filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user_id).first()
 
+def set_admin_status(db: Session, chat_id: int, user_id: int, is_admin: bool) -> Optional[ChatMember]:
+    member = get_chat_member(db, chat_id, user_id)
+    if not member:
+        return None
+
+    member.is_admin = is_admin
+    db.commit()
+    db.refresh(member)
+    return member
+
 def remove_chat_member(db: Session, chat_id: int, user_id: int) -> bool:
     member = db.query(ChatMember).filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user_id).first()
     if not member:
