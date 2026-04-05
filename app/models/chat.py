@@ -1,6 +1,6 @@
-from sqlalchemy import Column, Integer, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, DateTime, ForeignKey, Boolean
 from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 
 from app.core.database import Base
 
@@ -8,12 +8,12 @@ from app.core.database import Base
 class Chat(Base):
     __tablename__ = "chats"
 
-    id = Column(Integer, primary_key=True, nullable=False)
-
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    only_admin_can_invite = Column(Boolean, default=False)
+    only_admin_can_invite: Mapped[bool] = mapped_column(Boolean, default=False)
+    only_admin_can_delete_other_messages: Mapped[bool] = mapped_column(Boolean, default=False)
 
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
     members = relationship("ChatMember", back_populates="chat", cascade="all, delete-orphan")
