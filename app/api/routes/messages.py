@@ -3,15 +3,52 @@ from app.api.dependencies import get_current_user
 from app.crud import chat as chat_crud
 from app.crud import chat_member as chat_member_crud
 from app.crud import message as message_crud
+from app.utils.connection_manager import ConnectionManager
+from app.core.database import SessionLocal
+from app.crud import user as user_crud
+from app.core.security import decode_access_token
 from app.schemas.message import MessageCreate, MessageResponse
 from sqlalchemy.orm import Session
 from app.models.user import User
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, WebSocket
 from typing import List
 
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
 router = APIRouter()
+
+manager = ConnectionManager()
+
+@router.websocket("/{chat_id}/ws")
+async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
+    user_id_str = decode_access_token(token)
+    if not user_id_str:
+        await websocket.close()
+        return
+
+    db = SessionLocal()
+
+    user = user_crud.get_user_by_id(db, int(user_id_str))
+    if not user:
+        await websocket.close()
+        return
+
+    member = chat_member_crud.get_chat_member(db, chat_id, user.id)
+    if not member:
+        await websocket.close()
+        return
+
+    await manager.connect(chat_id, websocket)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            message_crud.create_message(db, data, user.id, chat_id)
+            await manager.broadcast(chat_id, data)
+    except:
+        manager.disconnect(chat_id, websocket)
+        await manager.broadcast(chat_id, f"User left the chat")
+    finally:
+        db.close()
 
 @router.post("/{chat_id}", response_model=MessageResponse, status_code=status.HTTP_201_CREATED)
 def create_message(
