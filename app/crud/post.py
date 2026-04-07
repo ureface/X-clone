@@ -1,7 +1,6 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
-
 from app.models.like import Like
 from app.models.post import Post
 from app.models.follow import Follow

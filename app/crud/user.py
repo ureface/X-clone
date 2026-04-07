@@ -1,10 +1,9 @@
-import smtplib, secrets
+import secrets
 from datetime import datetime, timedelta, UTC
 from pydantic import EmailStr
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
-
 from app.models.user import User
 from app.models.post import Post
 from app.models.follow import Follow

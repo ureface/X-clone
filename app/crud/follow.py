@@ -1,6 +1,5 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
-
 from app.models.follow import Follow
 from app.models.user import User
 

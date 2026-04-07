@@ -1,7 +1,6 @@
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
-
 from app.models.post import Post
 from app.models.bookmark import Bookmark
 

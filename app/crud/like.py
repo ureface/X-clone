@@ -1,6 +1,5 @@
 from typing import Optional, List
 from sqlalchemy.orm import Session
-
 from app.models.like import Like
 
 
