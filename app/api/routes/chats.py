@@ -25,6 +25,15 @@ def create_chat(
 
     return new_chat
 
+@router.post('/dm/{user_id}', response_model=ChatResponse, status_code=status.HTTP_200_OK)
+def find_or_create_dm(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    chat = chat_crud.find_or_create_chat(db, current_user.id, user_id)
+    return chat
+
 @router.get("/", response_model=List[ChatResponse])
 def get_chats(
     current_user: User = Depends(get_current_user),
