@@ -19,6 +19,9 @@ export const Sidebar: React.FC = () => {
                 <Link to="/search" className="sidebar-link">
                     🔍 Explore
                 </Link>
+                <Link to="/chats" className="sidebar-link">
+                    💬 Messages
+                </Link>
                 <Link to="/bookmarks" className="sidebar-link">
                     🔖 Bookmarks
                 </Link>

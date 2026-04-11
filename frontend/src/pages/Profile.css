@@ -137,3 +137,17 @@
     opacity: 0;
     transition: opacity 0.2s;
 }
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.profile-actions button {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 15px;
+}

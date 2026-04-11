@@ -5,8 +5,10 @@ import { getUserPosts } from "../api/posts";
 import { getUserLikes } from "../api/likes";
 import { followUser, unfollowUser } from "../api/follows";
 import { getUserReplies } from "../api/comments";
+import { findOrCreateDM } from "../api/chats";
 import { CommentResponse } from "../types";
 import { UserProfile, PostResponse } from "../types";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { PostList } from "../components/post/PostList";
 import { Loading } from "../components/common/Loading";
@@ -16,7 +18,6 @@ import "./Profile.css";
 export const Profile: React.FC = () => {
     const { username } = useParams<{ username: string }>();
     const { user: currentUser, refreshUser } = useAuth();
-
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [posts, setPosts] = useState<PostResponse[]>([]);
     const [replies, setReplies] = useState<CommentResponse[]>([]);
@@ -29,12 +30,12 @@ export const Profile: React.FC = () => {
     const [followLoading, setFollowLoading] = useState(false);
     const [isFollowing, setIsFollowing] = useState(false);
     const [avatarUploading, setAvatarUploading] = useState(false);
-
+    const [messageLoading, setMessageLoading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const navigate = useNavigate();
 
     const fetchProfile = async () => {
         if (!username) return;
-
         setLoading(true);
         try {
             const [userData, userPosts, userReplies, userLikes] =
@@ -63,7 +64,6 @@ export const Profile: React.FC = () => {
 
     const handleFollowToggle = async () => {
         if (!username || !currentUser) return;
-
         setFollowLoading(true);
         try {
             if (isFollowing) {
@@ -78,6 +78,19 @@ export const Profile: React.FC = () => {
             console.error("Follow toggle failed:", err);
         } finally {
             setFollowLoading(false);
+        }
+    };
+
+    const handleMessageClick = async () => {
+        if (!profile || !currentUser || messageLoading) return;
+        setMessageLoading(true);
+        try {
+            const chat = await findOrCreateDM(profile.id);
+            navigate("/chats", { state: { openChatId: chat.id } });
+        } catch (err: any) {
+            alert(err.response?.data?.detail || "Failed to start message");
+        } finally {
+            setMessageLoading(false);
         }
     };
 
@@ -116,7 +129,6 @@ export const Profile: React.FC = () => {
             <div className="profile-header">
                 <h2>@{profile.username}</h2>
             </div>
-
             <div className="profile-info">
                 <div className="profile-avatar-wrapper">
                     <div
@@ -150,7 +162,6 @@ export const Profile: React.FC = () => {
                         onChange={handleAvatarChange}
                     />
                 </div>
-
                 <div className="profile-details">
                     <h3 className="profile-name">
                         {profile.full_name || profile.username}
@@ -160,7 +171,6 @@ export const Profile: React.FC = () => {
                         <p className="profile-bio">{profile.bio}</p>
                     )}
                 </div>
-
                 <div className="profile-stats">
                     <div className="stat">
                         <span className="stat-value">
@@ -183,16 +193,24 @@ export const Profile: React.FC = () => {
                 </div>
 
                 {!isOwnProfile && currentUser && (
-                    <Button
-                        onClick={handleFollowToggle}
-                        loading={followLoading}
-                        variant={isFollowing ? "danger" : "secondary"}
-                    >
-                        {isFollowing ? "Unfollow" : "Follow"}
-                    </Button>
+                    <div className="profile-actions">
+                        <Button
+                            onClick={handleFollowToggle}
+                            loading={followLoading}
+                            variant={isFollowing ? "danger" : "secondary"}
+                        >
+                            {isFollowing ? "Unfollow" : "Follow"}
+                        </Button>
+                        <Button
+                            onClick={handleMessageClick}
+                            loading={messageLoading}
+                            variant="secondary"
+                        >
+                            Message
+                        </Button>
+                    </div>
                 )}
             </div>
-
             <div className="profile-posts">
                 <div
                     style={{
@@ -258,11 +276,9 @@ export const Profile: React.FC = () => {
                         Likes
                     </button>
                 </div>
-
                 {activeTab === "posts" && (
                     <PostList posts={posts} onPostDelete={fetchProfile} />
                 )}
-
                 {activeTab === "replies" && (
                     <div>
                         {replies.length === 0 ? (
@@ -311,7 +327,6 @@ export const Profile: React.FC = () => {
                         )}
                     </div>
                 )}
-
                 {activeTab === "likes" && (
                     <PostList
                         posts={likes}

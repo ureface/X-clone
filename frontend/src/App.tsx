@@ -11,6 +11,7 @@ import { Register } from "./pages/Register";
 import { Feed } from "./pages/Feed";
 import { Search } from "./pages/Search";
 import { Profile } from "./pages/Profile";
+import { Chats } from "./pages/Chats";
 import { Bookmarks } from "./pages/Bookmarks";
 import { PostDetail } from "./pages/PostDetail";
 import { PostPhoto } from "./pages/PostPhoto";
@@ -100,6 +101,14 @@ const AppRoutes: React.FC = () => {
                         element={
                             <PrivateRoute>
                                 <Profile />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/chats"
+                        element={
+                            <PrivateRoute>
+                                <Chats />
                             </PrivateRoute>
                         }
                     />
