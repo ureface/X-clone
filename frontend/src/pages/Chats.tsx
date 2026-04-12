@@ -40,8 +40,11 @@ export const Chats: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [showMembers, setShowMembers] = useState(false);
     const [showNewChat, setShowNewChat] = useState(false);
+    const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+    const [replyTo, setReplyTo] = useState<MessageResponse | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,6 +53,13 @@ export const Chats: React.FC = () => {
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
+
+    useEffect(() => {
+        const handleClickOutside = () => setOpenMenuId(null);
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     const fetchChats = async () => {
         try {
@@ -99,6 +109,8 @@ export const Chats: React.FC = () => {
     const openChat = async (chat: ChatResponse) => {
         setActiveChat(chat);
         setShowMembers(false);
+        setReplyTo(null);
+        setOpenMenuId(null);
         try {
             const msgs = await getMessages(chat.id);
             setMessages(msgs);
@@ -122,18 +134,36 @@ export const Chats: React.FC = () => {
             wsRef.current.readyState !== WebSocket.OPEN
         )
             return;
-        wsRef.current.send(input.trim());
+
+        const content = replyTo
+            ? `↩ ${replyTo.author.full_name || replyTo.author.username}: "${replyTo.content}"\n${input.trim()}`
+            : input.trim();
+
+        wsRef.current.send(content);
         setInput("");
+        setReplyTo(null);
     };
 
     const handleDeleteMessage = async (messageId: number) => {
         if (!activeChat) return;
+        setOpenMenuId(null);
         try {
             await deleteMessage(activeChat.id, messageId);
             setMessages((prev) => prev.filter((m) => m.id !== messageId));
         } catch (err: any) {
             alert(err.response?.data?.detail || "Cannot delete this message");
         }
+    };
+
+    const handleCopy = (content: string) => {
+        navigator.clipboard.writeText(content);
+        setOpenMenuId(null);
+    };
+
+    const handleReply = (msg: MessageResponse) => {
+        setReplyTo(msg);
+        setOpenMenuId(null);
+        inputRef.current?.focus();
     };
 
     const handleDeleteChat = async (chatId: number, e: React.MouseEvent) => {
@@ -153,7 +183,9 @@ export const Chats: React.FC = () => {
     };
 
     const getChatName = (chat: ChatResponse) => {
-        const others = chat.members.filter((m) => m.user_id !== user?.id);
+        const others = chat.members.filter(
+            (m) => Number(m.user_id) !== Number(user?.id),
+        );
         if (others.length === 0) return "Just you";
         if (others.length === 1)
             return others[0].user.full_name || `@${others[0].user.username}`;
@@ -161,22 +193,26 @@ export const Chats: React.FC = () => {
     };
 
     const getChatAvatar = (chat: ChatResponse) => {
-        const others = chat.members.filter((m) => m.user_id !== user?.id);
+        const others = chat.members.filter(
+            (m) => Number(m.user_id) !== Number(user?.id),
+        );
         if (others.length === 1 && others[0].user.profile_image_url)
             return others[0].user.profile_image_url;
         return null;
     };
 
     const getChatInitial = (chat: ChatResponse) => {
-        const others = chat.members.filter((m) => m.user_id !== user?.id);
+        const others = chat.members.filter(
+            (m) => Number(m.user_id) !== Number(user?.id),
+        );
         if (others.length === 0) return "Y";
         return (others[0].user.full_name ||
             others[0].user.username)[0].toUpperCase();
     };
 
-    const isAdmin = activeChat
-        ? activeChat.members.find((m) => m.user_id === user?.id)?.is_admin
-        : false;
+    const isAdmin =
+        activeChat?.members.find((m) => Number(m.user_id) === Number(user?.id))
+            ?.is_admin ?? false;
 
     if (loading) return <Loading />;
 
@@ -294,15 +330,30 @@ export const Chats: React.FC = () => {
                                     No messages yet — say hello! 👋
                                 </div>
                             ) : (
-                                messages.map((msg) => {
-                                    const isOwn = msg.author_id === user?.id;
+                                messages.map((msg, index) => {
+                                    const isOwn =
+                                        Number(msg.author_id) ===
+                                        Number(user?.id);
+                                    const prevMsg = messages[index - 1];
+                                    const showHeader =
+                                        !prevMsg ||
+                                        Number(prevMsg.author_id) !==
+                                            Number(msg.author_id);
+
                                     return (
                                         <div
                                             key={msg.id}
                                             className={`message ${isOwn ? "message--own" : ""}`}
                                         >
                                             {!isOwn && (
-                                                <div className="message__avatar">
+                                                <div
+                                                    className="message__avatar"
+                                                    style={{
+                                                        visibility: showHeader
+                                                            ? "visible"
+                                                            : "hidden",
+                                                    }}
+                                                >
                                                     {msg.author
                                                         .profile_image_url ? (
                                                         <img
@@ -326,7 +377,7 @@ export const Chats: React.FC = () => {
                                                 </div>
                                             )}
                                             <div className="message__body">
-                                                {!isOwn && (
+                                                {!isOwn && showHeader && (
                                                     <span className="message__author">
                                                         {msg.author.full_name ||
                                                             msg.author.username}
@@ -336,19 +387,62 @@ export const Chats: React.FC = () => {
                                                     <div className="message__bubble">
                                                         <p>{msg.content}</p>
                                                     </div>
-                                                    {(isOwn || isAdmin) && (
+                                                    <div
+                                                        className="message__menu-wrapper"
+                                                        onMouseDown={(e) =>
+                                                            e.stopPropagation()
+                                                        }
+                                                    >
                                                         <button
-                                                            className="message__delete"
-                                                            onClick={() =>
-                                                                handleDeleteMessage(
-                                                                    msg.id,
-                                                                )
-                                                            }
-                                                            title="Delete message"
+                                                            className="message__dots"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setOpenMenuId(
+                                                                    openMenuId ===
+                                                                        msg.id
+                                                                        ? null
+                                                                        : msg.id,
+                                                                );
+                                                            }}
                                                         >
-                                                            🗑️
+                                                            ···
                                                         </button>
-                                                    )}
+                                                        {openMenuId ===
+                                                            msg.id && (
+                                                            <div
+                                                                className={`message__dropdown ${isOwn ? "message__dropdown--own" : ""}`}
+                                                            >
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleReply(
+                                                                            msg,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    ↩ Reply
+                                                                </button>
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleCopy(
+                                                                            msg.content,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    ⎘ Copy
+                                                                </button>
+                                                                <button
+                                                                    className="message__dropdown-danger"
+                                                                    onClick={() =>
+                                                                        handleDeleteMessage(
+                                                                            msg.id,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    🗑 Delete
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
                                                 <span className="message__time">
                                                     {formatTime(msg.created_at)}
@@ -361,8 +455,33 @@ export const Chats: React.FC = () => {
                             <div ref={messagesEndRef} />
                         </div>
 
+                        {replyTo && (
+                            <div className="chats-reply-bar">
+                                <div className="chats-reply-bar__content">
+                                    <span className="chats-reply-bar__name">
+                                        ↩{" "}
+                                        {replyTo.author.full_name ||
+                                            replyTo.author.username}
+                                    </span>
+                                    <span className="chats-reply-bar__text">
+                                        {replyTo.content.slice(0, 80)}
+                                        {replyTo.content.length > 80
+                                            ? "..."
+                                            : ""}
+                                    </span>
+                                </div>
+                                <button
+                                    className="chats-reply-bar__close"
+                                    onClick={() => setReplyTo(null)}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        )}
+
                         <form className="chats-input" onSubmit={handleSend}>
                             <input
+                                ref={inputRef}
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Start a new message"
