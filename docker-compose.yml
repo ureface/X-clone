@@ -1,0 +1,29 @@
+services:
+    backend:
+        build:
+            context: .
+            dockerfile: app/Dockerfile
+        ports:
+            - "8000:8000"
+        env_file:
+            - .env
+        volumes:
+            - ./media:/app/media
+        depends_on:
+            - db
+    frontend:
+        build: ./frontend
+        ports:
+            - "3000:80"
+        depends_on:
+            - backend
+    db:
+        image: postgres:16
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: xclone
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+volumes:
+    postgres_data:
