@@ -45,9 +45,7 @@ dmypy.json
 media/
 staticfiles/
 db.sqlite3
-frontend/package-lock.json
 app.db-journal
-package-lock.json
 
 # Logs
 logs
