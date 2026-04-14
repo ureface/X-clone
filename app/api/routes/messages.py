@@ -15,9 +15,12 @@ from typing import List
 
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
+
 router = APIRouter()
 
+
 manager = ConnectionManager()
+
 
 @router.websocket("/{chat_id}/ws")
 async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):

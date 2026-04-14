@@ -9,7 +9,9 @@ from fastapi import APIRouter, Depends, status
 from app.utils.exceptions import NotFoundException, ForbiddenException
 from typing import List
 
+
 router = APIRouter()
+
 
 @router.post("/", response_model=ChatResponse, status_code=status.HTTP_201_CREATED)
 def create_chat(

@@ -11,7 +11,9 @@ from typing import List
 
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
+
 router = APIRouter()
+
 
 @router.post("/{chat_id}/members/{user_id}", response_model=ChatMemberResponse, status_code=status.HTTP_201_CREATED)
 def add_chat_member(

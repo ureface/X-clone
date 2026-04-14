@@ -17,6 +17,7 @@ from app.utils.exceptions import NotFoundException
 
 router = APIRouter()
 
+
 @router.get("/", response_model=List[PostResponse])
 def get_feed(
     skip: int = 0,

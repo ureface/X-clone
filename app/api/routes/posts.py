@@ -15,7 +15,9 @@ from app.models.user import User
 from app.models.post import Post
 from app.utils.exceptions import NotFoundException, ForbiddenException
 
+
 router = APIRouter()
+
 
 @router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 def create_post(

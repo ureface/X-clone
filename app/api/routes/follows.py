@@ -12,6 +12,7 @@ from app.utils.exceptions import NotFoundException
 
 router = APIRouter()
 
+
 @router.post("/{username}", response_model=FollowResponse, status_code=status.HTTP_201_CREATED)
 def follow_user(
     username: str,

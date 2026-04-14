@@ -11,7 +11,9 @@ from app.crud import user as user_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException, ForbiddenException
 
+
 router = APIRouter()
+
 
 @router.post("/posts/{post_id}/comments", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def create_comment(
