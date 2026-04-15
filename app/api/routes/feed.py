@@ -1,9 +1,11 @@
+import json
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc
 from typing import List
 
 from app.core.database import get_db
+from app.core.redis import redis_client
 from app.api.dependencies import get_current_user
 from app.crud import like as like_crud
 from app.crud import post as post_crud
@@ -19,12 +21,18 @@ router = APIRouter()
 
 
 @router.get("/", response_model=List[PostResponse])
-def get_feed(
+async def get_feed(
     skip: int = 0,
     limit: int = 20,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    cache_key = f"feed:{current_user.id}"
+
+    cached = await redis_client.get(cache_key)
+    if cached:
+        return json.loads(cached)
+
     following_ids = db.query(Follow.followed_id)\
     .filter(Follow.follower_id == current_user.id)\
     .all()
@@ -35,12 +43,17 @@ def get_feed(
         return []
 
     posts = db.query(Post)\
-    .options(joinedload(Post.original_post).joinedload(Post.author))\
-    .filter(Post.author_id.in_(following_ids))\
-    .order_by(desc(Post.created_at))\
-    .offset(skip)\
-    .limit(limit)\
-    .all()
+        .options(
+            joinedload(Post.author),
+            joinedload(Post.post_images),
+            joinedload(Post.original_post).joinedload(Post.author),
+            joinedload(Post.original_post).joinedload(Post.post_images),
+        )\
+        .filter(Post.author_id.in_(following_ids))\
+        .order_by(desc(Post.created_at))\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
 
     response = []
     for post in posts:
@@ -82,5 +95,9 @@ def get_feed(
             }
 
         response.append(post_data)
+    try:
+        await redis_client.setex(cache_key, 60, json.dumps(response, default=str))
+    except Exception as e:
+        print(f"Redis cache set failed: {e}")
 
     return response
