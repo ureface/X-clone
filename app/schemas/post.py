@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 from datetime import datetime
 from typing import Optional, List
 
@@ -23,13 +23,22 @@ class PostResponse(PostBase):
     is_liked: bool = False
     is_bookmarked: bool = False
     original_post_id: Optional[int] = None
-    images: List[str] = []
+    images: List[str] = Field(default_factory=list, alias="post_images")
+
+    @field_validator("images", mode="before")
+    @classmethod
+    def extract_images(cls, v):
+        if not v:
+            return []
+        return [img.image_url for img in v]
+
     is_retweeted_by_me: bool = False
     is_retweet: bool = False
     original_post: Optional['PostResponse'] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PostRetweet(PostBase):
     original_post_id: int
+
+PostResponse.model_rebuild()
