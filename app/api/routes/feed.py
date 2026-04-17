@@ -25,7 +25,7 @@ async def get_feed(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    cache_key = f"feed:{current_user.id}"
+    cache_key = f"feed:{current_user.id}:{skip}:{limit}"
 
     cached = await redis_client.get(cache_key)
     if cached:
