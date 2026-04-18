@@ -1,9 +1,7 @@
 import os, uuid, shutil
-from starlette.status import HTTP_204_NO_CONTENT
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import desc
 
 from app.core.redis import redis_client
 from app.core.database import get_db
