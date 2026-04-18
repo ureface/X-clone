@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc
 
+from app.core.redis import redis_client
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, get_current_user_optional
 from app.schemas.post import PostCreate, PostResponse
@@ -20,7 +21,7 @@ router = APIRouter()
 
 
 @router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
-def create_post(
+async def create_post(
     content: str = Form(...),
     file: List[UploadFile] = File(default=[]),
     current_user: User = Depends(get_current_user),
@@ -44,6 +45,9 @@ def create_post(
     post = post_crud.create_post(db, post_data, current_user.id)
     post_crud.save_post_images(db, post.id, image_url)
     db.refresh(post)
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
 
     like_count = post_crud.get_post_like_count(db, post.id)
     is_liked = False
