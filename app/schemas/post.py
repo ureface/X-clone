@@ -23,13 +23,16 @@ class PostResponse(PostBase):
     is_liked: bool = False
     is_bookmarked: bool = False
     original_post_id: Optional[int] = None
-    images: List[str] = Field(default_factory=list, alias="post_images")
+    images: List[str] = Field(default_factory=list)
 
     @field_validator("images", mode="before")
     @classmethod
     def extract_images(cls, v):
         if not v:
             return []
+        if isinstance(v[0], str):
+            return v
+
         return [img.image_url for img in v]
 
     is_retweeted_by_me: bool = False
