@@ -7,9 +7,8 @@ from app.api.dependencies import get_current_user
 from app.schemas.comment import CommentCreate, CommentResponse
 from app.crud import post as post_crud
 from app.crud import comment as comment_crud
-from app.crud import user as user_crud
 from app.models.user import User
-from app.utils.exceptions import NotFoundException, ForbiddenException
+from app.utils.exceptions import NotFoundException
 
 
 router = APIRouter()
