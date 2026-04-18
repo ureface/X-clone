@@ -29,7 +29,8 @@ async def get_feed(
 
     cached = await redis_client.get(cache_key)
     if cached:
-        return json.loads(cached)
+        data = json.loads(cached)
+        return [PostResponse.model_validate(item) for item in data]
 
     following_ids = db.query(Follow.followed_id)\
     .filter(Follow.follower_id == current_user.id)\
@@ -56,6 +57,9 @@ async def get_feed(
     response = []
     for post in posts:
         post_data = PostResponse.model_validate(post)
+        post_data.images = [img.image_url for img in post.post_images]
+        if post.original_post and post_data.original_post:
+            post_data.original_post.images = [img.image_url for img in post.original_post.post_images]
 
         post_data.likes_count = post_crud.get_post_like_count(db, post.id)
         post_data.is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
@@ -65,7 +69,7 @@ async def get_feed(
         response.append(post_data)
 
     try:
-        cache_data = [item.model_dump() for item in response]
+        cache_data = [item.model_dump(mode="json") for item in response]
         await redis_client.setex(cache_key, 60, json.dumps(cache_data))
     except Exception as e:
         print(f"Redis cache set failed: {e}")
