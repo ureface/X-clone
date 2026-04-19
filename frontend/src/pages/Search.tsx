@@ -66,6 +66,7 @@ export const Search: React.FC = () => {
                         <h3 className="search-section-title">
                             Users ({users.length})
                         </h3>
+
                         {users.length === 0 ? (
                             <p className="search-empty">No users found</p>
                         ) : (
@@ -74,18 +75,63 @@ export const Search: React.FC = () => {
                                     key={user.id}
                                     to={`/profile/${user.username}`}
                                     className="search-user-card"
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 12,
+                                        textDecoration: "none",
+                                    }}
                                 >
-                                    <span className="search-user-name">
-                                        {user.full_name || user.username}
-                                    </span>
-                                    <span className="search-user-username">
-                                        @{user.username}
-                                    </span>
-                                    {user.bio && (
-                                        <span className="search-user-bio">
-                                            {user.bio}
-                                        </span>
+                                    {user.profile_image_url ? (
+                                        <img
+                                            src={user.profile_image_url}
+                                            alt={user.username}
+                                            style={{
+                                                width: 40,
+                                                height: 40,
+                                                borderRadius: "50%",
+                                                objectFit: "cover",
+                                                flexShrink: 0,
+                                            }}
+                                        />
+                                    ) : (
+                                        <div
+                                            style={{
+                                                width: 40,
+                                                height: 40,
+                                                borderRadius: "50%",
+                                                backgroundColor: "#1d9bf0",
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                fontWeight: 700,
+                                                color: "white",
+                                                flexShrink: 0,
+                                            }}
+                                        >
+                                            {(user.full_name ||
+                                                user.username)[0].toUpperCase()}
+                                        </div>
                                     )}
+                                    <div
+                                        style={{
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            gap: 2,
+                                        }}
+                                    >
+                                        <span className="search-user-name">
+                                            {user.full_name || user.username}
+                                        </span>
+                                        <span className="search-user-username">
+                                            @{user.username}
+                                        </span>
+                                        {user.bio && (
+                                            <span className="search-user-bio">
+                                                {user.bio}
+                                            </span>
+                                        )}
+                                    </div>
                                 </Link>
                             ))
                         )}

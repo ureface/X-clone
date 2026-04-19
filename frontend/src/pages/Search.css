@@ -81,7 +81,7 @@
 
 .search-user-card {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 2px;
     padding: 12px 0;
     border-bottom: 1px solid #2f3336;
