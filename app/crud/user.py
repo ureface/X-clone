@@ -1,6 +1,5 @@
 import secrets
-from datetime import datetime, timedelta, UTC
-from pydantic import EmailStr
+from datetime import datetime, timedelta, UTC, timezone
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
@@ -10,7 +9,6 @@ from app.models.follow import Follow
 from app.schemas.user import UserCreate, UserUpdate
 from app.core.security import get_password_hash
 from app.schemas.user import UserCreate
-
 
 
 def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
@@ -34,6 +32,19 @@ def get_user_by_username(db: Session, username: str) -> Optional[User]:
 
 def get_user_by_email_or_username(db: Session, identifier: str) -> Optional[User]:
     return db.query(User).filter(or_(User.email == identifier, User.username == identifier)).first()
+
+def generate_reset_token(db: Session, user_id: int):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        return None
+
+    token = secrets.token_urlsafe(32)
+
+    user.reset_token = token
+    user.email_change_expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+
+    db.commit()
+    return token
 
 def get_user_by_reset_token(db: Session, token: str) -> Optional[User]:
     return db.query(User).filter(User.reset_token == token).first()
