@@ -8,3 +8,4 @@ from app.models.post_images import PostImage
 from app.models.chat import Chat
 from app.models.message import Message
 from app.models.chat_member import ChatMember
+from app.models.notification import Notification
