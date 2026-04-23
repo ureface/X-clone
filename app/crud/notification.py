@@ -64,3 +64,13 @@ def get_user_notifications(db: Session, user_id: int, limit: int =20, cursor: Op
         .limit(limit)
         .all()
     )
+
+def mark_as_read(db: Session, notification: Notification | None) -> None:
+    if notification is None:
+        return
+
+    if notification.is_read:
+        return
+
+    notification.is_read = True
+    db.commit()
