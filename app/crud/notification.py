@@ -1,5 +1,7 @@
-from typing import Optional
+from typing import Optional, List
+from datetime import datetime
 
+from sqlalchemy import or_, and_
 from sqlalchemy.orm import Session
 from app.models.notification import Notification, NotificationType
 from app.schemas.notification import NotificationCreate
@@ -39,3 +41,26 @@ def create_notification(db: Session, notification: NotificationCreate) -> Option
     db.refresh(db_notification)
 
     return db_notification
+
+def get_user_notifications(db: Session, user_id: int, limit: int =20, cursor: Optional[tuple[datetime, int]] = None) -> List[Notification]:
+    query = db.query(Notification).filter(Notification.user_id == user_id)
+
+    if cursor:
+        cursor_time, cursor_id = cursor
+
+        query = query.filter(
+            or_(
+                Notification.created_at < cursor_time,
+                and_(
+                    Notification.created_at == cursor_time,
+                    Notification.id < cursor_id
+                )
+            )
+        )
+
+    return (
+        query
+        .order_by(Notification.created_at.desc(), Notification.id.desc())
+        .limit(limit)
+        .all()
+    )
