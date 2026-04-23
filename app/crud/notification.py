@@ -1,7 +1,7 @@
 from typing import Optional, List
 from datetime import datetime
 
-from sqlalchemy import or_, and_
+from sqlalchemy import or_, and_, update
 from sqlalchemy.orm import Session
 from app.models.notification import Notification, NotificationType
 from app.schemas.notification import NotificationCreate
@@ -74,3 +74,17 @@ def mark_as_read(db: Session, notification: Notification | None) -> None:
 
     notification.is_read = True
     db.commit()
+
+def mark_all_as_read(db: Session, user_id: int):
+    stmt = (
+        update(Notification)
+        .where(
+            Notification.user_id == user_id,
+            Notification.is_read == False
+        )
+        .values(is_read=True)
+    )
+    result = db.execute(stmt)
+    db.commit()
+
+    return result.rowcount or 0
