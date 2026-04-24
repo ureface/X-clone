@@ -91,3 +91,12 @@ def mark_all_as_read(db: Session, user_id: int):
     db.commit()
 
     return result.rowcount or 0
+
+def get_unread_count(db: Session, user_id: int) -> int:
+    unread = (db.query(Notification)
+        .filter(
+            Notification.user_id == user_id,
+            Notification.is_read.is_(False))
+    ).count()
+
+    return unread
