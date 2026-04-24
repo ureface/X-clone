@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from typing import Optional, List
 from datetime import datetime
 
@@ -16,7 +17,10 @@ def create_notification(db: Session, notification: NotificationCreate) -> Option
         NotificationType.comment,
         NotificationType.retweet
     ] and not notification.post_id:
-        raise ValueError("post_id is required for this notification type")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="post_id is required for this notification type"
+        )
 
     existing = db.query(Notification).filter(
         Notification.type == notification.type,
@@ -78,7 +82,7 @@ def mark_as_read(db: Session, notification: Notification | None) -> None:
     notification.is_read = True
     db.commit()
 
-def mark_all_as_read(db: Session, user_id: int):
+def mark_all_as_read(db: Session, user_id: int) -> int:
     stmt = (
         update(Notification)
         .where(
