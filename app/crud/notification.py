@@ -42,6 +42,9 @@ def create_notification(db: Session, notification: NotificationCreate) -> Option
 
     return db_notification
 
+def get_notification_by_id(db: Session, notification_id: int) -> Optional[Notification]:
+    return db.query(Notification).filter(Notification.id == notification_id).first()
+
 def get_user_notifications(db: Session, user_id: int, limit: int =20, cursor: Optional[tuple[datetime, int]] = None) -> List[Notification]:
     query = db.query(Notification).filter(Notification.user_id == user_id)
 
