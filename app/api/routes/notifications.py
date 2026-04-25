@@ -50,3 +50,10 @@ def mark_as_read(
 
     notification_crud.mark_as_read(db, notification)
     return notification
+
+@router.patch("/read-all", response_model=int)
+def mark_all_as_read(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return notification_crud.mark_all_as_read(db, current_user.id)
