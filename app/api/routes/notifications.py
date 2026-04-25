@@ -1,6 +1,6 @@
 from typing import List, Optional
 from datetime import datetime
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -25,3 +25,11 @@ def get_user_notifications(
     notifications = notification_crud.get_user_notifications(db, current_user.id, limit, cursor)
 
     return notifications
+
+@router.get("/notifications/unread-count", response_model=int)
+def get_unread_count(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    unread_notification_count = notification_crud.get_unread_count(db, current_user.id)
+    return unread_notification_count
