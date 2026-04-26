@@ -13,6 +13,9 @@ from app.crud import bookmark as bookmark_crud
 from app.models.user import User
 from app.models.post import Post
 from app.utils.exceptions import NotFoundException, ForbiddenException
+from app.crud import notification as notification_crud
+from app.schemas.notification import NotificationCreate
+from app.models.notification import NotificationType
 
 
 router = APIRouter()
@@ -283,11 +286,21 @@ def retweet_post(
 ):
     repost = post_crud.retweet_post(db, post_id, current_user.id)
 
+
     if not repost:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Post not found or already retweeted"
         )
+
+    original_post = post_crud.get_post_by_id(db, post_id)
+    if original_post:
+        notification_crud.create_notification(db, NotificationCreate(
+            type=NotificationType.retweet,
+            author_id=current_user.id,
+            user_id=original_post.author_id,
+            post_id=post_id
+        ))
 
     return {"message": "Post retweeted successfully", "retweet_id": repost.id}
 
