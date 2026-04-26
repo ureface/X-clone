@@ -7,6 +7,9 @@ from app.crud import like as like_crud
 from app.crud import post as post_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
+from app.crud import notification as notification_crud
+from app.schemas.notification import NotificationCreate
+from app.models.notification import NotificationType
 
 
 router = APIRouter()
@@ -28,6 +31,13 @@ def like_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="You have already liked this post"
         )
+
+    notification_crud.create_notification(db, NotificationCreate(
+        type=NotificationType.like,
+        author_id=current_user.id,
+        user_id=int(post.author_id),
+        post_id=post_id
+    ))
 
     return {"message": "Post liked successfully"}
 
