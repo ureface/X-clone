@@ -9,6 +9,9 @@ from app.crud import post as post_crud
 from app.crud import comment as comment_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
+from app.crud import notification as notification_crud
+from app.schemas.notification import NotificationCreate
+from app.models.notification import NotificationType
 
 
 router = APIRouter()
@@ -26,6 +29,13 @@ def create_comment(
         raise NotFoundException("Post")
 
     comment = comment_crud.create_comment(db, comment_data.content, current_user.id, post_id)
+
+    notification_crud.create_notification(db, NotificationCreate(
+        type=NotificationType.comment,
+        author_id=current_user.id,
+        user_id=int(post.author_id),
+        post_id=post_id
+    ))
 
     return comment
 
