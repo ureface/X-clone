@@ -25,6 +25,9 @@ export const Sidebar: React.FC = () => {
                 <Link to="/bookmarks" className="sidebar-link">
                     🔖 Bookmarks
                 </Link>
+                <Link to="/notifications" className="sidebar-link">
+                    🔔 Notifications
+                </Link>
                 <Link to={`/profile/${user.username}`} className="sidebar-link">
                     👤 Profile
                 </Link>

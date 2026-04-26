@@ -165,9 +165,21 @@ export const Navbar: React.FC = () => {
                             </button>
                             <button
                                 className="drawer-link"
+                                onClick={() => go("/chats")}
+                            >
+                                💬 Messages
+                            </button>
+                            <button
+                                className="drawer-link"
                                 onClick={() => go("/bookmarks")}
                             >
                                 🔖 Bookmarks
+                            </button>
+                            <button
+                                className="drawer-link"
+                                onClick={() => go("/notifications")}
+                            >
+                                🔔 Notifications
                             </button>
                             <button
                                 className="drawer-link"

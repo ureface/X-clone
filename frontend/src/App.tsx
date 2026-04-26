@@ -17,6 +17,7 @@ import { PostDetail } from "./pages/PostDetail";
 import { PostPhoto } from "./pages/PostPhoto";
 import { Loading } from "./components/common/Loading";
 import { ResetPassword } from "./pages/ResetPassword";
+import { Notifications } from "./pages/Notifications";
 import { Settings } from "./pages/Settings";
 
 const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({
@@ -109,6 +110,14 @@ const AppRoutes: React.FC = () => {
                         element={
                             <PrivateRoute>
                                 <Chats />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/notifications"
+                        element={
+                            <PrivateRoute>
+                                <Notifications />
                             </PrivateRoute>
                         }
                     />
