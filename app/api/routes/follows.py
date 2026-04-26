@@ -8,6 +8,9 @@ from app.crud import follow as follow_crud
 from app.crud import user as user_crud
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
+from app.crud import notification as notification_crud
+from app.schemas.notification import NotificationCreate
+from app.models.notification import NotificationType
 
 
 router = APIRouter()
@@ -89,6 +92,13 @@ def get_user_following(
         raise NotFoundException("User")
 
     following = follow_crud.get_following(db, user.id)
+
+    notification_crud.create_notification(db, NotificationCreate(
+        type=NotificationType.follow,
+        author_id=current_user.id,
+        user_id=int(user_to_follow.id),
+        post_id=None
+    ))
 
     return {
         "following": following,
