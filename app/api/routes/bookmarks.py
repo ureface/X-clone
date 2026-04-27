@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.redis import redis_client
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.crud import bookmark as bookmark_crud
@@ -13,7 +14,7 @@ router = APIRouter()
 
 
 @router.post("/posts/{post_id}/bookmark", status_code=status.HTTP_201_CREATED)
-def bookmark_post(
+async def bookmark_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -28,10 +29,14 @@ def bookmark_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Failed to bookmark post"
         )
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
+
     return {"message": "Post bookmarked successfully"}
 
 @router.delete("/posts/{post_id}/bookmark", status_code=status.HTTP_204_NO_CONTENT)
-def unbookmark_post(
+async def unbookmark_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -43,6 +48,10 @@ def unbookmark_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Failed to unbookmark post"
         )
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
+
     return None
 
 @router.get("/bookmarks")
