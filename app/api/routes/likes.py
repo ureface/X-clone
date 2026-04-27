@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.redis import redis_client
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.crud import like as like_crud
@@ -16,7 +17,7 @@ router = APIRouter()
 
 
 @router.post("/posts/{post_id}/like", status_code=status.HTTP_201_CREATED)
-def like_post(
+async def like_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -32,6 +33,9 @@ def like_post(
             detail="You have already liked this post"
         )
 
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
+
     notification_crud.create_notification(db, NotificationCreate(
         type=NotificationType.like,
         author_id=current_user.id,
@@ -42,7 +46,7 @@ def like_post(
     return {"message": "Post liked successfully"}
 
 @router.delete("/posts/{post_id}/like", status_code=status.HTTP_204_NO_CONTENT)
-def unlike_post(
+async def unlike_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -54,5 +58,8 @@ def unlike_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="You have not liked this post"
         )
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
 
     return None
