@@ -279,19 +279,20 @@ def get_user_posts(
     return response
 
 @router.post("/{post_id}/retweet", status_code=status.HTTP_201_CREATED)
-def retweet_post(
+async def retweet_post(
     post_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     repost = post_crud.retweet_post(db, post_id, current_user.id)
-
-
     if not repost:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Post not found or already retweeted"
         )
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
 
     original_post = post_crud.get_post_by_id(db, post_id)
     if original_post:
