@@ -27,13 +27,20 @@ def get_user_notifications(
 
     return notifications
 
-@router.get("/notifications/unread-count", response_model=int)
+@router.get("/unread-count", response_model=int)
 def get_unread_count(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     unread_notification_count = notification_crud.get_unread_count(db, current_user.id)
     return unread_notification_count
+
+@router.patch("/read-all", response_model=int)
+def mark_all_as_read(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return notification_crud.mark_all_as_read(db, current_user.id)
 
 @router.patch("/{notification_id}/read", response_model=NotificationResponse)
 def mark_as_read(
@@ -50,10 +57,3 @@ def mark_as_read(
 
     notification_crud.mark_as_read(db, notification)
     return notification
-
-@router.patch("/read-all", response_model=int)
-def mark_all_as_read(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    return notification_crud.mark_all_as_read(db, current_user.id)
