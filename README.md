@@ -16,6 +16,8 @@ A full-stack social media app inspired by X (Twitter), built with FastAPI and Re
 - **Bookmarks** — Save and manage bookmarked posts
 - **Profiles** — View user profiles with stats, upload avatar
 - **Search** — Search users and posts
+- **Chat** — Private conversations with message history and chat participants
+- **Notifications** — Real-time-style notifications for likes, follows, comments, and messages
 
 ---
 
@@ -42,7 +44,11 @@ x-clone/
 │   │       ├── follows.py          # follow/unfollow, followers/following lists
 │   │       ├── likes.py            # like/unlike
 │   │       ├── bookmarks.py        # bookmark/unbookmark, list bookmarks
-│   │       └── comments.py         # create/delete/list comments
+│   │       ├── comments.py         # create/delete/list comments
+│   │       ├── chats.py            # create/list chats (conversations)
+│   │       ├── chat_members.py     # manage chat participants
+│   │       ├── messages.py         # send/list/delete messages
+│   │       └── notifications.py    # user notifications
 │   ├── core/
 │   │   ├── config.py               # pydantic-settings, reads .env
 │   │   ├── database.py             # engine, SessionLocal, Base, get_db
@@ -67,6 +73,8 @@ x-clone/
 │       │   ├── likes.ts
 │       │   ├── bookmarks.ts
 │       │   ├── comments.ts
+│       │   ├── chats.ts            # chat API calls
+│       │   ├── notifications.ts    # notifications API
 │       │   └── search.ts
 │       ├── components/
 │       │   ├── common/             # Button, Input, Loading, ErrorMessage
