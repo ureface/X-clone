@@ -1,12 +1,29 @@
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { getUnreadCount } from "../../api/notifications";
 import "./Sidebar.css";
+import { useEffect } from "react";
 
 export const Sidebar: React.FC = () => {
     const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    const [unreadCount, setUnreadCount] = useState(0);
+
+    useEffect(() => {
+        if (!user) return;
+        getUnreadCount()
+            .then(setUnreadCount)
+            .catch(() => {});
+
+        const interval = setInterval(() => {
+            getUnreadCount()
+                .then(setUnreadCount)
+                .catch(() => {});
+        }, 30000);
+        return () => clearInterval(interval);
+    }, [user]);
 
     if (!user) return null;
 
@@ -25,8 +42,33 @@ export const Sidebar: React.FC = () => {
                 <Link to="/bookmarks" className="sidebar-link">
                     🔖 Bookmarks
                 </Link>
-                <Link to="/notifications" className="sidebar-link">
-                    🔔 Notifications
+                <Link
+                    to="/notifications"
+                    className="sidebar-link"
+                    style={{
+                        position: "relative",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
+                >
+                    <span>🔔 Notifications</span>
+                    {unreadCount > 0 && (
+                        <span
+                            style={{
+                                background: "#1d9bf0",
+                                color: "white",
+                                borderRadius: "10px",
+                                fontSize: "12px",
+                                fontWeight: 700,
+                                padding: "1px 7px",
+                                minWidth: "20px",
+                                textAlign: "center",
+                            }}
+                        >
+                            {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                    )}
                 </Link>
                 <Link to={`/profile/${user.username}`} className="sidebar-link">
                     👤 Profile
