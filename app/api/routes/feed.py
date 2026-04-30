@@ -58,13 +58,25 @@ async def get_feed(
     for post in posts:
         post_data = PostResponse.model_validate(post)
         post_data.images = [img.image_url for img in post.post_images]
+
         if post.original_post and post_data.original_post:
+            orig = post.original_post
             post_data.original_post.images = [img.image_url for img in post.original_post.post_images]
 
-        post_data.likes_count = post_crud.get_post_like_count(db, post.id)
-        post_data.is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
-        post_data.is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, post.id)
-        post_data.is_retweeted_by_me = post_crud.is_post_retweeted_by_user(db, post.id, current_user.id)
+            post_data.original_post.likes_count = post_crud.get_post_like_count(db, orig.id)
+            post_data.original_post.is_liked = post_crud.is_post_liked_by_user(db, orig.id, current_user.id)
+            post_data.original_post.is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, orig.id)
+            post_data.original_post.is_retweeted_by_me = post_crud.is_post_retweeted_by_user(db, orig.id, current_user.id)
+
+            post_data.likes_count =0
+            post_data.is_liked = False
+            post_data.is_bookmarked = False
+            post_data.is_retweeted_by_me = False
+        else:
+            post_data.likes_count = post_crud.get_post_like_count(db, post.id)
+            post_data.is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
+            post_data.is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, post.id)
+            post_data.is_retweeted_by_me = post_crud.is_post_retweeted_by_user(db, post.id, current_user.id)
 
         response.append(post_data)
 
