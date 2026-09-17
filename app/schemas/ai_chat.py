@@ -1,19 +1,12 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
+from typing import List
 
+from app.schemas.ai_message import AIMessageResponse
 
-class AIMessageBase(BaseModel):
-    content: str = Field(..., min_length=1, max_length=500)
-
-
-class AIMessageCreate(AIMessageBase):
-    pass
-
-
-class AIMessageResponse(AIMessageBase):
+class AIChatResponse(BaseModel):
     id: int
-    ai_chat_id: int
-    is_from_ai: bool
+    user_id: int
     created_at: datetime
-
+    messages: List[AIMessageResponse] = []
     model_config = ConfigDict(from_attributes=True)
