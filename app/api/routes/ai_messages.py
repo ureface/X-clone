@@ -44,3 +44,21 @@ def get_messages_by_chat(
 
     ai_chat_messages = ai_message_crud.get_messages_by_ai_chat(db, ai_chat_id)
     return ai_chat_messages
+
+@router.patch("/{ai_chat_id}/messages/{message_id}", response_model=List[AIMessageResponse], status_code=status.HTTP_200_OK)
+def edit_message(
+    ai_chat_id: int,
+    message_id: int,
+    message_data: AIMessageCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ai_chat = ai_chat_crud.get_ai_chat_by_id(db, ai_chat_id, current_user.id)
+    if not ai_chat:
+        raise NotFoundException("Chat")
+
+    edit_user_message = ai_message_crud.edit_message_in_ai_chat(db, ai_chat_id, message_id, message_data.content)
+    if not edit_user_message:
+        raise NotFoundException("Message")
+
+    return edit_user_message
