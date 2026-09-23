@@ -18,6 +18,11 @@ def get_messages_by_ai_chat(db: Session, ai_chat_id: int) -> List[AIMessage]:
         .all()
     )
 
+
+def get_message_in_ai_chat(db: Session, ai_chat_id: int, message_id: int) -> Optional[AIMessage]:
+    return db.query(AIMessage).filter(AIMessage.id == message_id, AIMessage.ai_chat_id == ai_chat_id).first()
+
+
 def edit_message_in_ai_chat(db: Session, ai_chat_id: int, message_id: int, content: str) -> Optional[AIMessage]:
     edited_message = db.query(AIMessage).filter(AIMessage.id == message_id, AIMessage.ai_chat_id == ai_chat_id).first()
     if not edited_message:
