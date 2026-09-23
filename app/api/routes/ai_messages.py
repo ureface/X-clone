@@ -62,3 +62,23 @@ def edit_message(
         raise NotFoundException("Message")
 
     return edit_user_message
+
+@router.post("/{ai_chat_id}/messages/{message_id}/retry", response_model=AIMessageResponse, status_code=status.HTTP_201_CREATED)
+def retry_ai_message(
+    ai_chat_id: int,
+    message_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ai_chat = ai_chat_crud.get_ai_chat_by_id(db, ai_chat_id, current_user.id)
+    if not ai_chat:
+        raise NotFoundException("Chat")
+
+    original_message = ai_message_crud.get_message_in_ai_chat(db, ai_chat_id, message_id)
+    if not original_message:
+        raise NotFoundException("Message")
+
+    reply_text = get_ai_reply(original_message.content)
+    new_reply = ai_message_crud.create_message_in_ai_chat(db, ai_chat_id, reply_text, is_from_ai=True)
+
+    return new_reply
