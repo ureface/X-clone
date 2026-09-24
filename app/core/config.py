@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     ALGORITHMS: list[str] = ["HS256"]
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REDIS_URL: str = "redis://redis:6379"
+    OLLAMA_URL: str = "http://ollama:11434"
+    OLLAMA_MODEL: str = "gemma3:1b"
 
     smtp_host: str = "localhost"
     smtp_port: int = 8025
