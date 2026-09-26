@@ -9,3 +9,5 @@ from app.models.chat import Chat
 from app.models.message import Message
 from app.models.chat_member import ChatMember
 from app.models.notification import Notification
+from app.models.ai_chat import AIChat
+from app.models.ai_message import AIMessage
