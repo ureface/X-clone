@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, feed, follows, likes, posts, users, bookmarks, comments, chats, chat_members, messages, notifications
+from app.api.routes import ai_chats, ai_messages, auth, feed, follows, likes, posts, users, bookmarks, comments, chats, chat_members, messages, notifications
 
 app = FastAPI(
     title="X Clone API",
@@ -33,6 +33,18 @@ app.mount(
     "/media",
     StaticFiles(directory="media"),
     name="media"
+)
+
+app.include_router(
+    ai_chats.router,
+    prefix="/api/ai-chats",
+    tags=["AI Chat"]
+)
+
+app.include_router(
+    ai_messages.router,
+    prefix="/api/ai-messages",
+    tags=["AI Message"]
 )
 
 app.include_router(
