@@ -2,10 +2,10 @@ from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 
 class AIMessageBase(BaseModel):
-    content: str = Field(..., min_length=1, max_length=500)
+    content: str
 
 class AIMessageCreate(AIMessageBase):
-    pass
+    content: str = Field(..., min_length=1, max_length=500)
 
 class AIMessageResponse(AIMessageBase):
     id: int
