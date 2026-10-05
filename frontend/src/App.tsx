@@ -12,6 +12,7 @@ import { Feed } from "./pages/Feed";
 import { Search } from "./pages/Search";
 import { Profile } from "./pages/Profile";
 import { Chats } from "./pages/Chats";
+import { AIChat } from "./pages/AIChat";
 import { Bookmarks } from "./pages/Bookmarks";
 import { PostDetail } from "./pages/PostDetail";
 import { PostPhoto } from "./pages/PostPhoto";
@@ -110,6 +111,14 @@ const AppRoutes: React.FC = () => {
                         element={
                             <PrivateRoute>
                                 <Chats />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/ai-chat"
+                        element={
+                            <PrivateRoute>
+                                <AIChat />
                             </PrivateRoute>
                         }
                     />

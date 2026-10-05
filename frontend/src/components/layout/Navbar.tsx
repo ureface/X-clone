@@ -171,6 +171,12 @@ export const Navbar: React.FC = () => {
                             </button>
                             <button
                                 className="drawer-link"
+                                onClick={() => go("/ai-chat")}
+                            >
+                                ✨ AI Assistant
+                            </button>
+                            <button
+                                className="drawer-link"
                                 onClick={() => go("/bookmarks")}
                             >
                                 🔖 Bookmarks

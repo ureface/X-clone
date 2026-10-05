@@ -39,6 +39,9 @@ export const Sidebar: React.FC = () => {
                 <Link to="/chats" className="sidebar-link">
                     💬 Messages
                 </Link>
+                <Link to="/ai-chat" className="sidebar-link">
+                    🤖 AI Assistant
+                </Link>
                 <Link to="/bookmarks" className="sidebar-link">
                     🔖 Bookmarks
                 </Link>
