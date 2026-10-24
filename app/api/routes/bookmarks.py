@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from fastapi.concurrency import run_in_threadpool
 
 from app.core.redis import redis_client
 from app.core.database import get_db
@@ -19,11 +20,11 @@ async def bookmark_post(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    post = post_crud.get_post_by_id(db, post_id)
+    post = await run_in_threadpool(post_crud.get_post_by_id, db, post_id)
     if not post:
-        raise NotFoundException("Post not found")
+        raise NotFoundException("Post")
 
-    bookmark = bookmark_crud.bookmark_post(db, current_user.id, post_id)
+    bookmark = await run_in_threadpool(bookmark_crud.bookmark_post, db, current_user.id, post_id)
     if bookmark is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
