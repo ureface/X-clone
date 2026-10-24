@@ -2,6 +2,7 @@ import os, uuid, shutil
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.orm import Session, joinedload
+from fastapi.concurrency import run_in_threadpool
 
 from app.core.redis import redis_client
 from app.core.database import get_db
@@ -21,50 +22,22 @@ from app.models.notification import NotificationType
 router = APIRouter()
 
 
-@router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
-async def create_post(
-    content: str = Form(...),
-    file: List[UploadFile] = File(default=[]),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    post_data = PostCreate(content=content)
-    image_url = []
-
-    ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
-
-    for f in file:
-        extension = os.path.splitext(f.filename or "")[1].lower()
-        if extension not in ALLOWED_EXTENSIONS:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid file type")
-        os.makedirs("media/post_images", exist_ok=True)
-        filepath = f"media/post_images/{uuid.uuid4().hex}{extension}"
-        image_url.append(f"http://localhost:8000/{filepath}")
-        with open(filepath, "wb") as out:
-            shutil.copyfileobj(f.file, out)
-
-    post = post_crud.create_post(db, post_data, current_user.id)
-    post_crud.save_post_images(db, post.id, image_url)
+def _create_post_sync(db: Session, post_data: PostCreate, author_id: int, image_urls: list[str]) -> dict:
+    post = post_crud.create_post(db, post_data, author_id)
+    post_crud.save_post_images(db, post.id, image_urls)
     db.refresh(post)
-
-    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
-        await redis_client.delete(key)
-
-    like_count = post_crud.get_post_like_count(db, post.id)
-    is_liked = False
-    is_bookmarked = False
-
     return {
         "id": post.id,
         "content": post.content,
         "author_id": post.author_id,
         "author": post.author,
         "images": [img.image_url for img in post.post_images],
-        "likes_count": like_count,
+        "likes_count": 0,
         "created_at": post.created_at,
-        "is_liked": is_liked,
-        "is_bookmarked": is_bookmarked
+        "is_liked": False,
+        "is_bookmarked": False,
     }
+
 
 @router.get("/search", response_model=List[PostResponse])
 def search_posts(
@@ -284,7 +257,7 @@ async def retweet_post(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    repost = post_crud.retweet_post(db, post_id, current_user.id)
+    repost = await run_in_threadpool(post_crud.retweet_post, db, post_id, current_user.id)
     if not repost:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -294,16 +267,20 @@ async def retweet_post(
     async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
         await redis_client.delete(key)
 
-    original_post = post_crud.get_post_by_id(db, post_id)
+    retweet_id = repost.id
+    original_post = await run_in_threadpool(post_crud.get_post_by_id, db, post_id)
     if original_post:
-        notification_crud.create_notification(db, NotificationCreate(
-            type=NotificationType.retweet,
-            author_id=current_user.id,
-            user_id=original_post.author_id,
-            post_id=post_id
-        ))
-
-    return {"message": "Post retweeted successfully", "retweet_id": repost.id}
+        await run_in_threadpool(
+            notification_crud.create_notification,
+            db,
+            NotificationCreate(
+                type=NotificationType.retweet,
+                author_id=current_user.id,
+                user_id=original_post.author_id,
+                post_id=post_id,
+            ),
+        )
+    return {"message": "Post retweeted successfully", "retweet_id": retweet_id}
 
 @router.delete("/{post_id}/retweet", status_code=status.HTTP_204_NO_CONTENT)
 def unretweet_post(
