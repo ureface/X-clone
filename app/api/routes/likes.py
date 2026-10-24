@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from fastapi.concurrency import run_in_threadpool
 
 from app.core.redis import redis_client
 from app.core.database import get_db
@@ -22,11 +23,12 @@ async def like_post(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    post = post_crud.get_post_by_id(db, post_id)
+    post = await run_in_threadpool(post_crud.get_post_by_id, db, post_id)
     if not post:
         raise NotFoundException("Post")
+    author_id = post.author_id
 
-    like = like_crud.like_post(db, current_user.id, post_id)
+    like = await run_in_threadpool(like_crud.like_post, db, current_user.id, post_id)
     if not like:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -35,13 +37,11 @@ async def like_post(
 
     async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
         await redis_client.delete(key)
-
-    notification_crud.create_notification(db, NotificationCreate(
-        type=NotificationType.like,
-        author_id=current_user.id,
-        user_id=int(post.author_id),
-        post_id=post_id
-    ))
+    await run_in_threadpool(
+        notification_crud.create_notification,
+        db,
+        NotificationCreate(type=NotificationType.like, author_id=current_user.id, user_id=author_id, post_id=post_id),
+    )
 
     return {"message": "Post liked successfully"}
 
