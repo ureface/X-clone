@@ -1,7 +1,6 @@
 from fastapi import HTTPException, status
 from typing import Optional, List
 from datetime import datetime
-
 from sqlalchemy import or_, and_, update
 from sqlalchemy.orm import Session
 from app.models.notification import Notification, NotificationType
