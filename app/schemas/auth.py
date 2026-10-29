@@ -7,6 +7,13 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     user_id: int | None = None
 
+class EmailVerifyRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\d{6}$")
+
+class ResendCodeRequest(BaseModel):
+    email: EmailStr
+
 class LoginRequest(BaseModel):
     email_or_username: str = Field(max_length=64)
     password: str = Field(min_length=6, max_length=72)
