@@ -4,6 +4,32 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from app.core.config import settings
 
+
+def send_registration_code(email: str, code: str):
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = "Your verification code"
+    msg["From"] = "verifyemail@localhost.random"
+    msg["To"] = email
+
+    text = f"Your X-clone verification code: {code}\n\nIt is valid for 10 minutes."
+    html = f"""\
+<html><body>
+<p>Your X-clone verification code:</p>
+<h2 style="letter-spacing:4px">{code}</h2>
+<small>Valid for 10 minutes. If this wasn't you, ignore this email.</small>
+</body></html>"""
+
+    msg.attach(MIMEText(text, "plain", "utf-8"))
+    msg.attach(MIMEText(html, "html", "utf-8"))
+
+    try:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+            server.send_message(msg)
+        print(f"Code sent to {email}")
+    except Exception as e:
+        print(f"Error sending to {email}: {e}")
+
+
 def send_email_change_verification(new_email: EmailStr, reset_token: str):
     verify_url = f"http://localhost:3000/email-verify?token={reset_token}"
 
@@ -43,8 +69,6 @@ The link is active for 10 minutes.
         print(f"Verify link: {verify_url}")
     except Exception as e:
         print(f"Error sending to {new_email}: {e}")
-
-
 
 
 def send_reset_email(email: EmailStr, reset_token: str):
