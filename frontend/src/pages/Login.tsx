@@ -27,7 +27,15 @@ export const Login: React.FC = () => {
             await authLogin(response.access_token);
             navigate("/feed");
         } catch (err: any) {
-            setError(err.response?.data?.detail || "Login failed");
+            const detail = err.response?.data?.detail;
+            if (err.response?.status === 403 && detail === "Email not verified") {
+                const id = formData.email_or_username.trim();
+                navigate("/verify-email", {
+                    state: id.includes("@") ? { email: id } : undefined,
+                });
+                return;
+            }
+            setError(typeof detail === "string" ? detail : "Login failed");
         } finally {
             setLoading(false);
         }

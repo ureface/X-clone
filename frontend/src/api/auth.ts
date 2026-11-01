@@ -1,6 +1,19 @@
 import apiClient from "./client";
 import { Token, LoginRequest, UserCreate, UserResponse } from "../types";
 
+export const verifyEmail = async (
+    email: string,
+    code: string,
+): Promise<{ message: string }> => {
+    const response = await apiClient.post("/api/auth/verify-email", { email, code });
+    return response.data;
+};
+
+export const resendCode = async (email: string): Promise<{ message: string }> => {
+    const response = await apiClient.post("/api/auth/resend-code", { email });
+    return response.data;
+};
+
 export const register = async (userData: UserCreate): Promise<UserResponse> => {
     const response = await apiClient.post("/api/auth/register", userData);
     return response.data;

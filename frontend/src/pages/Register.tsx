@@ -25,7 +25,7 @@ export const Register: React.FC = () => {
 
         try {
             await register(formData);
-            navigate("/login");
+            navigate("/verify-email", { state: { email: formData.email } });
         } catch (err: any) {
             const detail = err.response?.data?.detail;
 

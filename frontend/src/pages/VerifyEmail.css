@@ -1,0 +1,83 @@
+.otp-subtitle {
+    color: #71767b;
+    font-size: 14px;
+    text-align: center;
+    margin: -16px 0 24px;
+}
+
+.otp-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.otp-input {
+    width: 48px;
+    height: 56px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #e7e9ea;
+    background: transparent;
+    border: 1px solid #2f3336;
+    border-radius: 8px;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.otp-input:focus {
+    outline: none;
+    border-color: #1d9bf0;
+    box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.25);
+}
+
+.otp-input--filled {
+    border-color: #536471;
+}
+
+.otp-input--error {
+    border-color: #f4212e;
+}
+
+.otp-input:disabled {
+    opacity: 0.6;
+}
+
+.otp-info {
+    color: #00ba7c;
+    font-size: 14px;
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+.otp-resend {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #1d9bf0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.otp-resend:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.otp-resend:disabled {
+    color: #71767b;
+    cursor: not-allowed;
+}
+
+@media (max-width: 400px) {
+    .otp-input {
+        width: 40px;
+        height: 48px;
+        font-size: 20px;
+    }
+    .otp-row {
+        gap: 6px;
+    }
+}
