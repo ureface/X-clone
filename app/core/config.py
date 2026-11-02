@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     OLLAMA_URL: str = "http://ollama:11434"
     OLLAMA_MODEL: str = "gemma3:1b"
 
+    DEBUG: bool = False
     smtp_host: str = "localhost"
     smtp_port: int = 8025
     smtp_user: str
