@@ -6,6 +6,8 @@ from app.core.config import settings
 
 
 def send_registration_code(email: str, code: str):
+    if settings.DEBUG:
+        print(f"[DEBUG] Registration code for {email}: {code}", flush=True)
     msg = MIMEMultipart("alternative")
     msg["Subject"] = "Your verification code"
     msg["From"] = "verifyemail@localhost.random"
