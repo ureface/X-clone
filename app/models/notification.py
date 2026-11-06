@@ -3,7 +3,6 @@ from sqlalchemy import Enum as SAEnum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 from sqlalchemy.types import DateTime
-
 from app.core.database import Base
 
 class NotificationType(str, Enum):
