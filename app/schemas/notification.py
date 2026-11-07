@@ -1,8 +1,8 @@
 from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-
 from app.models.notification import NotificationType
 from app.schemas.user import UserResponse
+
 
 class NotificationsBase(BaseModel):
     id: int

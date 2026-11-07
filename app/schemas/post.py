@@ -1,8 +1,8 @@
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 from datetime import datetime
 from typing import Optional, List
-
 from app.schemas.user import UserResponse
+
 
 class PostBase(BaseModel):
     content: str = Field(..., min_length=1, max_length=280)

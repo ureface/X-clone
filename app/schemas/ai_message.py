@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 
+
 class AIMessageBase(BaseModel):
     content: str
 
