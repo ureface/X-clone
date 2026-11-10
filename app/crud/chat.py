@@ -4,6 +4,7 @@ from app.models.chat_member import ChatMember
 from app.crud.chat_member import add_chat_member
 from typing import Optional, List
 
+
 def create_chat(db: Session, created_by: int) -> Chat:
     chat = Chat(created_by=created_by)
     db.add(chat)
