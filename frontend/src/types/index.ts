@@ -61,8 +61,8 @@ export interface PostResponse {
 
 export interface FollowResponse {
     id: number;
-    follower: number;
-    followed: number;
+    follower_id: number;
+    followed_id: number;
     created_at: string;
 }
 
