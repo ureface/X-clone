@@ -41,6 +41,13 @@ def follow_user(
             detail="You are already following this user"
         )
 
+    notification_crud.create_notification(db, NotificationCreate(
+        type=NotificationType.follow,
+        author_id=current_user.id,
+        user_id=int(user_to_follow.id),
+        post_id=None
+    ))
+
     return follow
 
 @router.delete("/{username}", status_code=status.HTTP_204_NO_CONTENT)
@@ -92,13 +99,6 @@ def get_user_following(
         raise NotFoundException("User")
 
     following = follow_crud.get_following(db, user.id)
-
-    notification_crud.create_notification(db, NotificationCreate(
-        type=NotificationType.follow,
-        author_id=current_user.id,
-        user_id=int(user_to_follow.id),
-        post_id=None
-    ))
 
     return {
         "following": following,
