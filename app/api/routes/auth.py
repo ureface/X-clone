@@ -1,4 +1,5 @@
 from fastapi import Depends, HTTPException, status, APIRouter, Query
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import verify_password, create_access_token, get_password_hash
@@ -148,8 +149,18 @@ def confirm_reset_password(
     if not user:
         raise HTTPException(status_code=400, detail="Invalid or expired token")
 
+    expires = user.reset_token_expires
+    if expires is None:
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if expires < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+
+
     user.hashed_password = get_password_hash(request.new_password)
     user.reset_token = None
+    user.reset_token_expires = None
     db.commit()
 
     return {"message": "Password reset successfully"}
