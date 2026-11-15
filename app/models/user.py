@@ -20,6 +20,7 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     reset_token: Mapped[str | None] = mapped_column(String, nullable=True)
+    reset_token_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     email_change_token: Mapped[str | None] = mapped_column(String, nullable=True)
     email_change_new: Mapped[str | None] = mapped_column(String, nullable=True)
     email_change_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
