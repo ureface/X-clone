@@ -41,7 +41,7 @@ def generate_reset_token(db: Session, user_id: int):
     token = secrets.token_urlsafe(32)
 
     user.reset_token = token
-    user.email_change_expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+    user.reset_token_expires = datetime.now(timezone.utc) + timedelta(minutes=10)
 
     db.commit()
     return token
