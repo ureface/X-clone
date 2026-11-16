@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import desc, func
 from typing import List
 from fastapi.concurrency import run_in_threadpool
-
 from app.core.database import get_db
 from app.core.redis import redis_client
 from app.api.dependencies import get_current_user
