@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from fastapi.concurrency import run_in_threadpool
-
 from app.core.redis import redis_client
 from app.core.database import get_db
 from app.api.dependencies import get_current_user

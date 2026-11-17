@@ -12,12 +12,10 @@ from sqlalchemy.orm import Session
 from app.models.user import User
 from fastapi import APIRouter, Depends, status, WebSocket
 from typing import List
-
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
 
 router = APIRouter()
-
 
 manager = ConnectionManager()
 
