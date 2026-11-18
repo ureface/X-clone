@@ -115,6 +115,17 @@ def verify_email_reset(
     if not user:
         raise HTTPException(status_code=400, detail="Invalid or expired token")
 
+    expires = user.email_change_expires
+    if expires is None:
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if expires < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Invalid or expired token")
+
+    if user_crud.get_user_by_email(db, user.email_change_new):
+        raise HTTPException(status_code=400, detail="Email already in use")
+
     user.email = user.email_change_new
     user.email_change_token = None
     user.email_change_new = None
