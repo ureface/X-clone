@@ -93,7 +93,7 @@ def get_user_by_username(
 @router.get("/{username}/retweets", response_model=List[PostResponse])
 def get_user_retweets(
     username: str,
-    current_user: User = Depends(get_current_user_profile),
+    current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
     user = user_crud.get_user_by_username(db, username)
