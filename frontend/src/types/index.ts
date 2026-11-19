@@ -26,7 +26,6 @@ export interface UserProfile extends UserResponse {
 export interface UserUpdate {
     full_name?: string | null;
     bio?: string | null;
-    password?: string | null;
 }
 
 export interface Token {

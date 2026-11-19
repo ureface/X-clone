@@ -16,7 +16,6 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     bio: Optional[str] = Field(None, max_length=160)
-    password: Optional[str] = Field(None, min_length=8)
 
 class UserResponse(UserBase):
     id: int
