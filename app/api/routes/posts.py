@@ -13,6 +13,7 @@ from app.crud import user as user_crud
 from app.crud import bookmark as bookmark_crud
 from app.models.user import User
 from app.models.post import Post
+from app.models.post_images import PostImage
 from app.utils.exceptions import NotFoundException, ForbiddenException
 from app.crud import notification as notification_crud
 from app.schemas.notification import NotificationCreate
@@ -22,22 +23,61 @@ from app.models.notification import NotificationType
 router = APIRouter()
 
 
-def _create_post_sync(db: Session, post_data: PostCreate, author_id: int, image_urls: list[str]) -> dict:
-    post = post_crud.create_post(db, post_data, author_id)
-    post_crud.save_post_images(db, post.id, image_urls)
-    db.refresh(post)
-    return {
-        "id": post.id,
-        "content": post.content,
-        "author_id": post.author_id,
-        "author": post.author,
-        "images": [img.image_url for img in post.post_images],
-        "likes_count": 0,
-        "created_at": post.created_at,
-        "is_liked": False,
-        "is_bookmarked": False,
-    }
+def create_post_db(
+    db: Session,
+    post_data: PostCreate,
+    user_id: int,
+    image_urls: list[str],
+):
+    post = Post(
+        content=post_data.content,
+        author_id=user_id,
+    )
 
+    db.add(post)
+    db.flush()
+
+    for url in image_urls:
+        image = PostImage(
+            post_id=post.id,
+            image_url=url,
+        )
+        db.add(image)
+
+    db.commit()
+    db.refresh(post)
+
+    return post
+
+
+@router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+async def create_post(
+    content: str = Form(..., min_length=1, max_length=280),
+    file: List[UploadFile] = File(default=[]),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+    image_urls: list[str] = []
+    os.makedirs("media/posts", exist_ok=True)
+
+    for f in file:
+        ext = os.path.splitext(f.filename or "")[1].lower()
+        if ext not in ALLOWED_EXTENSIONS:
+            raise HTTPException(status_code=400, detail="Invalid file extension")
+        path = f"media/posts/{uuid.uuid4().hex}{ext}"
+        with open(path, "wb") as out:
+            shutil.copyfileobj(f.file, out)
+        image_urls.append(f"http://localhost:8000/{path}")
+
+    post_data = PostCreate(content=content)
+    result = await run_in_threadpool(create_post_db, db, post_data, current_user.id, image_urls)
+
+    async for key in redis_client.scan_iter(f"feed:{current_user.id}:*"):
+        await redis_client.delete(key)
+
+    return result
 
 @router.get("/search", response_model=List[PostResponse])
 def search_posts(
