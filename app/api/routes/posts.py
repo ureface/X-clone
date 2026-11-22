@@ -3,7 +3,6 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.orm import Session, joinedload
 from fastapi.concurrency import run_in_threadpool
-
 from app.core.redis import redis_client
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, get_current_user_optional
@@ -21,6 +20,22 @@ from app.models.notification import NotificationType
 
 
 router = APIRouter()
+
+# def _create_post_sync(db: Session, post_data: PostCreate, author_id: int, image_urls: list[str]) -> dict:
+#     post = post_crud.create_post(db, post_data, author_id)
+#     post_crud.save_post_images(db, post.id, image_urls)
+#     db.refresh(post)
+#     return {
+#         "id": post.id,
+#         "content": post.content,
+#         "author_id": post.author_id,
+#         "author": post.author,
+#         "images": [img.image_url for img in post.post_images],
+#         "likes_count": 0,
+#         "created_at": post.created_at,
+#         "is_liked": False,
+#         "is_bookmarked": False,
+#     }
 
 
 def create_post_db(
