@@ -142,14 +142,14 @@ def verify_email_reset(
 @router.post("/reset-password")
 def request_reset_password(
     request: ForgotPasswordRequest,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     email = request.email.strip().lower()
-    user = user_crud.get_user_by_email(db, email)
-    if not user:
+    if email != current_user.email.lower():
         return {"message": "If email exist - mail was sends"}
 
-    reset_token = user_crud.generate_reset_token(db, user.id)
+    reset_token = user_crud.generate_reset_token(db, current_user.id)
 
     send_reset_email(email, reset_token)
 
