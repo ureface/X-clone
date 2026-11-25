@@ -11,6 +11,7 @@ from fastapi import Depends, HTTPException, status, APIRouter, Query, Background
 from fastapi.concurrency import run_in_threadpool
 from app.utils.verification import create_verification_code, check_verification_code
 from app.utils.email import send_reset_email, send_email_change_verification, send_registration_code
+from app.utils.rate_limit import check_rate_limit
 from app.crud import user as user_crud
 from app.utils.exceptions import UserAlreadyExistsException, InvalidCredentialsException
 
@@ -78,7 +79,9 @@ async def verify_email(data: EmailVerifyRequest, db: Session = Depends(get_db)):
 
 @router.post("/resend-code")
 async def resend_code(data: ResendCodeRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
-    user = await run_in_threadpool(user_crud.get_user_by_email, db, data.email)
+    email = data.email.strip().lower()
+    await check_rate_limit(f"ratelimit:resend:{email}", limit=3, window=600)
+    user = await run_in_threadpool(user_crud.get_user_by_email, db, email)
     if user and not user.is_email_verified:
         code = await create_verification_code(user.email)
         background_tasks.add_task(send_registration_code, user.email, code)
@@ -140,20 +143,21 @@ def verify_email_reset(
     return {"message": "Email changed successfully"}
 
 @router.post("/reset-password")
-def request_reset_password(
+async def request_reset_password(
     request: ForgotPasswordRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     email = request.email.strip().lower()
-    if email != current_user.email.lower():
+    await check_rate_limit(f"ratelimit:password-reset:{current_user.id}", limit=3, window=600)
+    if email != current_user.email.strip().lower():
         return {"message": "If email exist - mail was sends"}
 
-    reset_token = user_crud.generate_reset_token(db, current_user.id)
+    reset_token = await run_in_threadpool(user_crud.generate_reset_toke, db, current_user.id)
 
-    send_reset_email(email, reset_token)
+    await send_reset_email(email, reset_token)
 
-    return {"message": "If email exist - mail was sends"}
+    return {"message": "If the email exists, an email was sent"}
 
 @router.post("/reset-password/confirm")
 def confirm_reset_password(
