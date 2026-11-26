@@ -153,7 +153,7 @@ async def request_reset_password(
     if email != current_user.email.strip().lower():
         return {"message": "If email exist - mail was sends"}
 
-    reset_token = await run_in_threadpool(user_crud.generate_reset_toke, db, current_user.id)
+    reset_token = await run_in_threadpool(user_crud.generate_reset_token, db, current_user.id)
 
     await send_reset_email(email, reset_token)
 
