@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status, APIRouter, Query
+from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -144,6 +144,7 @@ def verify_email_reset(
 
 @router.post("/reset-password")
 async def request_reset_password(
+    background_tasks: BackgroundTasks,
     request: ForgotPasswordRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -151,11 +152,11 @@ async def request_reset_password(
     email = request.email.strip().lower()
     await check_rate_limit(f"ratelimit:password-reset:{current_user.id}", limit=3, window=600)
     if email != current_user.email.strip().lower():
-        return {"message": "If email exist - mail was sends"}
+        return {"message": "If the email exists, an email was sent"}
 
     reset_token = await run_in_threadpool(user_crud.generate_reset_token, db, current_user.id)
 
-    await send_reset_email(email, reset_token)
+    background_tasks.add_task(send_reset_email, email, reset_token)
 
     return {"message": "If the email exists, an email was sent"}
 
