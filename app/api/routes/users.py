@@ -1,13 +1,8 @@
 import uuid, os, asyncio, shutil
-
-from collections import UserList
 from app.schemas.comment import CommentResponse
-from ast import Not
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.schemas.user import UserResponse, UserUpdate, UserProfile
