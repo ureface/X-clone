@@ -90,10 +90,6 @@ def update_user(db: Session, user_id: int, user_update: UserUpdate) -> Optional[
         return None
 
     update_data = user_update.model_dump(exclude_unset=True)
-
-    if "password" in update_data:
-        update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
-
     for field, value in update_data.items():
         setattr(db_user, field, value)
 
