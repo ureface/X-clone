@@ -8,7 +8,6 @@ from app.schemas.chat_member import ChatMemberResponse
 from app.models.user import User
 from fastapi import APIRouter, Depends, status
 from typing import List
-
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
 
