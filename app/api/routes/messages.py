@@ -24,12 +24,11 @@ manager = ConnectionManager()
 @router.websocket("/{chat_id}/ws")
 async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
     user_id_str = decode_access_token(token)
-    if not user_id_str:
+    if not user_id_str or not user_id_str.isdigit():
         await websocket.close()
         return
 
     db = SessionLocal()
-
     try:
         user = await run_in_threadpool(user_crud.get_user_by_id, db, int(user_id_str))
         if not user:
@@ -42,7 +41,6 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
             return
 
         await manager.connect(chat_id, websocket)
-
         try:
             while True:
                 data = await websocket.receive_text()
@@ -53,7 +51,6 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
 
         finally:
             manager.disconnect(chat_id, websocket)
-            await manager.broadcast(chat_id, f"User left the chat")
 
     finally:
         db.close()
