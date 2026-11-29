@@ -50,7 +50,7 @@ async def unlike_post(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    success = like_crud.unlike_post(db, current_user.id, post_id)
+    success = await run_in_threadpool(like_crud.unlike_post, db, current_user.id, post_id)
 
     if not success:
         raise HTTPException(
