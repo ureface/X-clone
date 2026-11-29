@@ -1,3 +1,4 @@
+from fastapi.concurrency import run_in_threadpool
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.crud import chat as chat_crud
@@ -10,7 +11,7 @@ from app.core.security import decode_access_token
 from app.schemas.message import MessageCreate, MessageResponse
 from sqlalchemy.orm import Session
 from app.models.user import User
-from fastapi import APIRouter, Depends, status, WebSocket
+from fastapi import APIRouter, Depends, status, WebSocket, WebSocketDisconnect
 from typing import List
 from app.utils.exceptions import ForbiddenException, NotFoundException
 
@@ -29,25 +30,31 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
 
     db = SessionLocal()
 
-    user = user_crud.get_user_by_id(db, int(user_id_str))
-    if not user:
-        await websocket.close()
-        return
-
-    member = chat_member_crud.get_chat_member(db, chat_id, user.id)
-    if not member:
-        await websocket.close()
-        return
-
-    await manager.connect(chat_id, websocket)
     try:
-        while True:
-            data = await websocket.receive_text()
-            message_crud.create_message(db, data, user.id, chat_id)
-            await manager.broadcast(chat_id, data)
-    except:
-        manager.disconnect(chat_id, websocket)
-        await manager.broadcast(chat_id, f"User left the chat")
+        user = await run_in_threadpool(user_crud.get_user_by_id, db, int(user_id_str))
+        if not user:
+            await websocket.close()
+            return
+
+        member = await run_in_threadpool(chat_member_crud.get_chat_member, db, chat_id, user.id)
+        if not member:
+            await websocket.close()
+            return
+
+        await manager.connect(chat_id, websocket)
+
+        try:
+            while True:
+                data = await websocket.receive_text()
+                await run_in_threadpool(message_crud.create_message, db, data, user.id, chat_id)
+                await manager.broadcast(chat_id, data)
+        except WebSocketDisconnect:
+            pass
+
+        finally:
+            manager.disconnect(chat_id, websocket)
+            await manager.broadcast(chat_id, f"User left the chat")
+
     finally:
         db.close()
 
