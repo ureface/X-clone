@@ -41,7 +41,7 @@ async def unbookmark_post(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    success = bookmark_crud.unbookmark_post(db, current_user.id, post_id)
+    success = await run_in_threadpool(bookmark_crud.unbookmark_post, db, current_user.id, post_id)
 
     if not success:
         raise HTTPException(
