@@ -1,3 +1,4 @@
+import logging
 from fastapi.concurrency import run_in_threadpool
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
@@ -20,6 +21,8 @@ router = APIRouter()
 
 manager = ConnectionManager()
 
+logger = logging.getLogger(__name__)
+
 
 @router.websocket("/{chat_id}/ws")
 async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
@@ -29,6 +32,8 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
         return
 
     db = SessionLocal()
+
+
     try:
         user = await run_in_threadpool(user_crud.get_user_by_id, db, int(user_id_str))
         if not user:
@@ -44,10 +49,19 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
         try:
             while True:
                 data = await websocket.receive_text()
+                if not data.strip() or len(data) > 500:
+                    continue
                 await run_in_threadpool(message_crud.create_message, db, data, user.id, chat_id)
                 await manager.broadcast(chat_id, data)
         except WebSocketDisconnect:
             pass
+
+        except Exception:
+            logger.exception(
+                "Unexpected WebSocket error: chat_id=%s, user_id=%s",
+                chat_id,
+                user.id
+            )
 
         finally:
             manager.disconnect(chat_id, websocket)
