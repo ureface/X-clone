@@ -1,5 +1,4 @@
 from fastapi import WebSocket
-from starlette.websockets import WebSocketDisconnect
 
 
 class ConnectionManager:
