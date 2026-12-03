@@ -20,5 +20,6 @@ class Post(Base):
     bookmarks = relationship("Bookmark", back_populates="post", cascade="all, delete-orphan")
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
     post_images = relationship("PostImage", back_populates="post", cascade="all, delete-orphan")
+    notifications = relationship("Notification", back_populates="post", cascade="all, delete-orphan")
 
     original_post = relationship("Post", remote_side=[id], foreign_keys=[original_post_id])
