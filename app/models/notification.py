@@ -20,10 +20,10 @@ class Notification(Base):
     author_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
-    post_id: Mapped[int | None] = mapped_column(ForeignKey("posts.id"), nullable=True)
+    post_id: Mapped[int | None] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), nullable=True)
     is_read: Mapped[bool] = mapped_column(default=False)
     created_at = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     actor = relationship("User", foreign_keys=[author_id])
     recipient = relationship("User", foreign_keys=[user_id])
-    post = relationship("Post", foreign_keys=[post_id])
+    post = relationship("Post",  back_populates="notifications", foreign_keys=[post_id])
