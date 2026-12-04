@@ -33,7 +33,6 @@ async def websocket_endpoint(websocket: WebSocket, chat_id: int, token: str):
 
     db = SessionLocal()
 
-
     try:
         user = await run_in_threadpool(user_crud.get_user_by_id, db, int(user_id_str))
         if not user:
