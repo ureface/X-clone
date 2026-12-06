@@ -7,6 +7,7 @@ from app.core.config import settings
 
 engine = create_engine(settings.DATABASE_URL)
 
+
 @event.listens_for(engine, "connect")
 def set_sqlite_pragma(dbapi_conn, connection_record):
     if settings.DATABASE_URL.startswith("sqlite"):
