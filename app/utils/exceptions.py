@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 
+
 class UserAlreadyExistsException(HTTPException):
     def __init__(self, detail: str = "User with this email or username already exists"):
         super().__init__(
