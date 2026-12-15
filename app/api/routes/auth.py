@@ -1,13 +1,14 @@
 from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.core.database import get_db
 from app.core.security import verify_password, create_access_token, get_password_hash
 from app.schemas.auth import Token, LoginRequest, ForgotPasswordRequest, ResetPasswordConfirm, EmailResetConfirm, EmailVerifyRequest, ResendCodeRequest
 from app.schemas.user import UserCreate, UserResponse
 from app.api.dependencies import get_current_user
 from app.models.user import User
-from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks
+from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks, Request
 from fastapi.concurrency import run_in_threadpool
 from app.utils.verification import create_verification_code, check_verification_code
 from app.utils.email import send_reset_email, send_email_change_verification, send_registration_code
@@ -141,6 +142,36 @@ def verify_email_reset(
     db.commit()
 
     return {"message": "Email changed successfully"}
+
+@router.post("/forget-password")
+async def forget_password(\
+    data: ForgotPasswordRequest,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
+    email = data.email.strip().lower()
+    client_ip = request.client.host if request.client else "unknown"
+
+    await check_rate_limit(f"ratelimit:forgot-password:{email}", limit=3, window=600)
+    await check_rate_limit(f"ratelimit:forgot-password:ip:{client_ip}", limit=10, window=600)
+
+    user = await run_in_threadpool(lambda: db.query(User).filter(func.lower(User.email) == email).first())
+
+    if user:
+        reset_token = await run_in_threadpool(
+            user_crud.generate_reset_token,
+            db,
+            user.id
+        )
+
+        background_tasks.add_task(
+            send_reset_email,
+            user.email,
+            reset_token
+        )
+
+    return {"message": "If the email exists, an email was sent"}
 
 @router.post("/reset-password")
 async def request_reset_password(
