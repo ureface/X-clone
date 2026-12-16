@@ -5,6 +5,7 @@ from sqlalchemy.sql import func
 from sqlalchemy.types import DateTime
 from app.core.database import Base
 
+
 class NotificationType(str, Enum):
     like = "like"
     follow = "follow"
