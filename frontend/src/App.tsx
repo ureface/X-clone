@@ -8,6 +8,7 @@ import { RightSidebar } from "./components/layout/RightSidebar";
 
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
+import { ForgotPassword } from "./pages/ForgotPassword";
 import { VerifyEmail } from "./pages/VerifyEmail";
 import { Feed } from "./pages/Feed";
 import { Search } from "./pages/Search";
@@ -84,6 +85,7 @@ const AppRoutes: React.FC = () => {
                         }
                     />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route
                         path="/search"
                         element={

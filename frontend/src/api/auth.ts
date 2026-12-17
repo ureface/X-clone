@@ -23,3 +23,8 @@ export const login = async (credentials: LoginRequest): Promise<Token> => {
     const response = await apiClient.post("/api/auth/login", credentials);
     return response.data;
 };
+
+export const forgotPassword = async (email: string): Promise<{ message: string }> => {
+    const response = await apiClient.post("/api/auth/forgot-password", { email });
+    return response.data;
+}
