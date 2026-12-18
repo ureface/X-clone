@@ -15,6 +15,7 @@ from app.utils.email import send_reset_email, send_email_change_verification, se
 from app.utils.rate_limit import check_rate_limit
 from app.crud import user as user_crud
 from app.utils.exceptions import UserAlreadyExistsException, InvalidCredentialsException
+from app.utils.email import send_registration_code
 
 
 router = APIRouter()
@@ -22,7 +23,6 @@ router = APIRouter()
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     user_data: UserCreate,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     existing_user = await run_in_threadpool(user_crud.get_user_by_email, db, user_data.email)
@@ -35,7 +35,7 @@ async def register(
 
     user = await run_in_threadpool(user_crud.create_user, db, user_data)
     code = await create_verification_code(user.email)
-    background_tasks.add_task(send_registration_code, user.email, code)
+    send_registration_code.delay(user.email, code)
 
     return user
 
@@ -147,7 +147,6 @@ def verify_email_reset(
 async def forget_password(\
     data: ForgotPasswordRequest,
     request: Request,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     email = data.email.strip().lower()
@@ -165,11 +164,7 @@ async def forget_password(\
             user.id
         )
 
-        background_tasks.add_task(
-            send_reset_email,
-            user.email,
-            reset_token
-        )
+        send_reset_email.delay(user.email, reset_token)
 
     return {"message": "If the email exists, an email was sent"}
 
