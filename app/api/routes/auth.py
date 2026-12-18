@@ -79,13 +79,16 @@ async def verify_email(data: EmailVerifyRequest, db: Session = Depends(get_db)):
     return {"message": "Email verified"}
 
 @router.post("/resend-code")
-async def resend_code(data: ResendCodeRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+async def resend_code(
+    data: ResendCodeRequest,
+    db: Session = Depends(get_db)
+):
     email = data.email.strip().lower()
     await check_rate_limit(f"ratelimit:resend:{email}", limit=3, window=600)
     user = await run_in_threadpool(user_crud.get_user_by_email, db, email)
     if user and not user.is_email_verified:
         code = await create_verification_code(user.email)
-        background_tasks.add_task(send_registration_code, user.email, code)
+        send_registration_code.delay(user.email, code)
     return {"message": "If the account exists, a new code was sent"}
 
 @router.post("/reset-email")
@@ -170,7 +173,6 @@ async def forget_password(\
 
 @router.post("/reset-password")
 async def request_reset_password(
-    background_tasks: BackgroundTasks,
     request: ForgotPasswordRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -182,7 +184,7 @@ async def request_reset_password(
 
     reset_token = await run_in_threadpool(user_crud.generate_reset_token, db, current_user.id)
 
-    background_tasks.add_task(send_reset_email, email, reset_token)
+    send_reset_email.delay(email, reset_token)
 
     return {"message": "If the email exists, an email was sent"}
 
