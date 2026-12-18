@@ -143,7 +143,7 @@ def verify_email_reset(
 
     return {"message": "Email changed successfully"}
 
-@router.post("/forget-password")
+@router.post("/forgot-password")
 async def forget_password(\
     data: ForgotPasswordRequest,
     request: Request,
