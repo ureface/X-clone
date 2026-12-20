@@ -1,6 +1,7 @@
 import secrets
 from app.core.redis import redis_client
 
+
 CODE_TTL = 600
 MAX_ATTEMPTS = 5
 
