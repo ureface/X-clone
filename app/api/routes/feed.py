@@ -1,5 +1,5 @@
 import json
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import desc, func
 from typing import List
@@ -58,8 +58,8 @@ def get_feed_from_db(
 
 @router.get("/", response_model=List[PostResponse])
 async def get_feed(
-    skip: int = 0,
-    limit: int = 20,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le =100),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
