@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy  import func
 from fastapi.concurrency import run_in_threadpool
 from app.core.redis import redis_client
 from app.core.database import get_db
@@ -7,6 +8,7 @@ from app.api.dependencies import get_current_user
 from app.crud import bookmark as bookmark_crud
 from app.crud import post as post_crud
 from app.models.user import User
+from app.models import Like
 from app.utils.exceptions import NotFoundException
 
 
@@ -63,21 +65,36 @@ def get_bookmarks(
 ):
     bookmarks = bookmark_crud.get_user_bookmarks(db, current_user.id, skip, limit)
 
+
+    post_ids = {post.id for post in bookmarks}
+    like_counts = dict(
+        db.query(Like.post_id, func.count(Like.id))
+        .filter(Like.post_id.in_(post_ids))
+        .group_by(Like.post_id)
+        .all()
+    )
+
+    liked = {
+        pid for (pid,) in db.query(Like.post_id)
+        .filter(
+            Like.user_id == current_user.id,
+            Like.post_id.in_(post_ids)
+        ).all()
+    }
+
     response = []
 
     for post in bookmarks:
-        like_count = post_crud.get_post_like_count(db, post.id)
-        is_liked = post_crud.is_post_liked_by_user(db, post.id, current_user.id)
-
         response.append({
             "id": post.id,
             "content": post.content,
             "author_id": post.author_id,
             "images": [img.image_url for img in post.post_images],
             "author": post.author,
-            "likes_count": like_count,
+            "likes_count": like_counts.get(post.id, 0),
             "created_at": post.created_at,
-            "is_liked": is_liked,
+            "is_liked": post.id in liked,
             "is_bookmarked": True
         })
+
     return response
