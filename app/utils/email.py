@@ -3,17 +3,19 @@ from app.celery_app import celery_app
 from pydantic import EmailStr
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from celery.exceptions import MaxRetriesExceededError
 from app.core.config import settings
 
 
-@celery_app.task(name="send_registration_code",
-    autoretry_for=(Exception,),
-    retry_backoff=True,
+@celery_app.task(
+    name="send_registration_code",
+    bind=True,
     max_retries=3
 )
-def send_registration_code(email: str, code: str):
+def send_registration_code(self, email: str, code: str):
     if settings.DEBUG:
         print(f"[DEBUG] Registration code for {email}: {code}", flush=True)
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = "Your verification code"
     msg["From"] = "verifyemail@localhost.random"
@@ -31,14 +33,23 @@ def send_registration_code(email: str, code: str):
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
         print(f"Code sent to {email}")
-    except Exception as e:
-        print(f"Error sending to {email}: {e}")
+
+    except (smtplib.SMTPException, OSError) as exc:
+        try:
+            raise self.retry(exc=exc, countdown=10)
+        except MaxRetriesExceededError:
+            print(f"Failed to send code to {email} after {self.max_retries} retries: {exc}")
 
 
-def send_email_change_verification(new_email: EmailStr, reset_token: str):
+@celery_app.task(
+    name="send_email_change_verification",
+    bind=True,
+    max_retries=3
+)
+def send_email_change_verification(self, new_email: EmailStr, reset_token: str):
     verify_url = f"http://localhost:3000/email-verify?token={reset_token}"
 
     msg = MIMEMultipart("alternative")
@@ -71,19 +82,23 @@ The link is active for 10 minutes.
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
         print(f"Mail was sent to {new_email}")
         print(f"Verify link: {verify_url}")
-    except Exception as e:
-        print(f"Error sending to {new_email}: {e}")
+    except (smtplib.SMTPException, OSError) as exc:
+        try:
+            raise self.retry(exc=exc, countdown=10)
+        except MaxRetriesExceededError:
+            print(f"Error sending to {new_email}: {exc}")
 
-@celery_app.task(name="send_reset_email",
-    autoretry_for=(Exception,),
-    retry_backoff=True,
+
+@celery_app.task(
+    name="send_reset_email",
+    bind=True,
     max_retries=3
 )
-def send_reset_email(email: EmailStr, reset_token: str):
+def send_reset_email(self, email: EmailStr, reset_token: str):
     reset_url = f"http://localhost:3000/reset-password?token={reset_token}"
 
     msg = MIMEMultipart("alternative")
@@ -112,14 +127,17 @@ The link is active for 1 hour.
 </html>
 """
 
-
     msg.attach(MIMEText(text, "plain", "utf-8"))
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port) as server:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
         print(f"Mail was sent to {email}")
-    except Exception as e:
-        print(f"Error sending to {email}: {e}")
-    print(f"Reset link: {reset_url}")
+        print(f"Reset link: {reset_url}")
+
+    except (smtplib.SMTPException, OSError) as exc:
+        try:
+            raise self.retry(exc=exc, countdown=10)
+        except MaxRetriesExceededError:
+            print(f"Error sending to {email}: {exc}")
