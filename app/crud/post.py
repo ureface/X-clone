@@ -21,6 +21,16 @@ def create_post(db: Session, post: PostCreate, author_id: int) -> Post:
 
     return db_post
 
+def post_load_options():
+    return (
+        joinedload(Post.author),
+        selectinload(Post.post_images),
+        joinedload(Post.original_post).options(
+            joinedload(Post.author),
+            selectinload(Post.post_images),
+        ),
+    )
+
 def save_post_images(db: Session, post_id: int, image_url: List[str]):
     for url in image_url:
         post_image = PostImage(
