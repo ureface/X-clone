@@ -113,7 +113,7 @@ Hello!
 If you want to reset your password, open the link:
     {reset_url}
 
-The link is active for 1 hour.
+The link is active for 10 min.
 """
     html = f"""\
 <html>
@@ -121,7 +121,7 @@ The link is active for 1 hour.
     <p>Hello!<br>
         If you want to reset your password for your X-clone account, open the link below:<br>
         <a href="{reset_url}">Reset password</a><br>
-        <small>The link is active for 1 hour.</small>
+        <small>The link is active for 10 min.</small>
     </p>
     </body>
 </html>
