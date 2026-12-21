@@ -1,3 +1,4 @@
+from app.crud.post import post_load_options
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
@@ -42,6 +43,7 @@ def unbookmark_post(db: Session, user_id: int, post_id: int) -> bool:
 def get_user_bookmarks(db: Session, user_id: int, skip=0, limit=20) -> List[Post]:
     return db.query(Post)\
         .join(Bookmark, Bookmark.post_id == Post.id)\
+        .options(*post_load_options())\
         .filter(Bookmark.user_id == user_id)\
         .order_by(desc(Bookmark.created_at))\
         .offset(skip)\
