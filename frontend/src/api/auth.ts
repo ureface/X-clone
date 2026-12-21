@@ -19,6 +19,13 @@ export const register = async (userData: UserCreate): Promise<UserResponse> => {
     return response.data;
 };
 
+export const confirmEmailChange = async (token: string) => {
+    const response = await apiClient.get("/api/auth/reset-email/confirm", {
+        params: { token },
+    });
+    return response.data;
+};
+
 export const login = async (credentials: LoginRequest): Promise<Token> => {
     const response = await apiClient.post("/api/auth/login", credentials);
     return response.data;

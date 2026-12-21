@@ -10,6 +10,7 @@ import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { ForgotPassword } from "./pages/ForgotPassword";
 import { VerifyEmail } from "./pages/VerifyEmail";
+import { ConfirmEmailChange } from "./pages/ConfirmEmailChange";
 import { Feed } from "./pages/Feed";
 import { Search } from "./pages/Search";
 import { Profile } from "./pages/Profile";
@@ -76,6 +77,7 @@ const AppRoutes: React.FC = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/verify-email" element={<VerifyEmail />} />
+                    <Route path="/email-verify" element={<ConfirmEmailChange />} />
                     <Route
                         path="/feed"
                         element={
