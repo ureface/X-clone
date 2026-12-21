@@ -97,7 +97,9 @@ async def create_post(
 @router.get("/search", response_model=List[PostResponse])
 def search_posts(
     q: str = Query(..., min_length=1, max_length=50),
-    current_user: User = Depends(get_current_user_optional),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
     posts = post_crud.search_posts(db, q)
@@ -225,8 +227,8 @@ def get_post(
 @router.get("/user/{username}", response_model=List[PostResponse])
 def get_user_posts(
     username: str,
-    skip: int = 0,
-    limit: int = 20,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(get_current_user_optional),
     db: Session = Depends(get_db)
 ):
