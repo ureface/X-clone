@@ -1,4 +1,3 @@
-from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -8,14 +7,13 @@ from app.schemas.auth import Token, LoginRequest, ForgotPasswordRequest, ResetPa
 from app.schemas.user import UserCreate, UserResponse
 from app.api.dependencies import get_current_user
 from app.models.user import User
-from fastapi import Depends, HTTPException, status, APIRouter, Query, BackgroundTasks, Request
+from fastapi import Depends, HTTPException, status, APIRouter, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from app.utils.verification import create_verification_code, check_verification_code
 from app.utils.email import send_reset_email, send_email_change_verification, send_registration_code
 from app.utils.rate_limit import check_rate_limit
 from app.crud import user as user_crud
 from app.utils.exceptions import UserAlreadyExistsException, InvalidCredentialsException
-from app.utils.email import send_registration_code
 
 
 router = APIRouter()
@@ -109,7 +107,7 @@ def reset_email(
 
     reset_token = user_crud.generate_email_change_token(db, current_user.id, login_data.new_email)
 
-    send_email_change_verification(login_data.new_email, reset_token)
+    send_email_change_verification.delay(str(login_data.new_email), reset_token)
 
     return {"message": "Verification email sent"}
 
