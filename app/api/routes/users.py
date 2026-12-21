@@ -3,6 +3,7 @@ from app.schemas.comment import CommentResponse
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.core.database import get_db
 from app.api.dependencies import get_current_user
 from app.schemas.user import UserResponse, UserUpdate, UserProfile
@@ -15,6 +16,7 @@ from app.crud import like as like_crud
 from app.crud import follow as follow_crud
 from app.api.dependencies import get_current_user_optional
 from app.crud import bookmark as bookmark_crud
+from app.models import Like, Bookmark
 from app.models.user import User
 from app.utils.exceptions import NotFoundException
 
@@ -92,27 +94,57 @@ def get_user_retweets(
     db: Session = Depends(get_db)
 ):
     user = user_crud.get_user_by_username(db, username)
+
     if not user:
         raise NotFoundException("User")
 
     retweets = post_crud.get_posts_by_user(db, user.id)
 
+    valid_retweets = [
+        retweet for retweet in retweets
+        if retweet.original_post
+    ]
+
+    original_ids = {
+        retweet.original_post.id
+        for retweet in valid_retweets
+    }
+
+    like_counts = dict(
+        db.query(Like.post_id, func.count(Like.id))
+        .filter(Like.post_id.in_(original_ids))
+        .group_by(Like.post_id)
+        .all()
+    )
+
+    liked = set()
+    bookmarked = set()
+
+    if current_user and original_ids:
+        liked = {
+            pid for (pid,) in db.query(Like.post_id)
+            .filter(
+                Like.user_id == current_user.id,
+                Like.post_id.in_(original_ids)
+            ).all()
+        }
+
+        bookmarked = {
+            pid for (pid,) in db.query(Bookmark.post_id)
+            .filter(
+                Bookmark.user_id == current_user.id,
+                Bookmark.post_id.in_(original_ids)
+            ).all()
+        }
+
     response = []
-    for retweet in retweets:
 
-        if not retweet.original_post:
-            continue
-
+    for retweet in valid_retweets:
         original = retweet.original_post
 
-        like_count = post_crud.get_post_like_count(db, original.id)
-        is_liked = False
-        is_bookmarked = False
-        is_retweeted_by_me = True
-
-        if current_user:
-            is_liked = post_crud.is_post_liked_by_user(db, original.id, current_user.id)
-            is_bookmarked = bookmark_crud.is_bookmarked(db, current_user.id, original.id)
+        is_liked = original.id in liked
+        is_bookmarked = original.id in bookmarked
+        like_count = like_counts.get(original.id, 0)
 
         response.append({
             "id": retweet.id,
@@ -124,19 +156,21 @@ def get_user_retweets(
             "created_at": retweet.created_at,
             "is_liked": False,
             "is_bookmarked": False,
-            "is_retweeted_by_me": is_retweeted_by_me,
+            "is_retweeted_by_me": True,
             "original_post_id": original.id,
             "original_post": {
                 "id": original.id,
                 "content": original.content,
                 "author_id": original.author_id,
-                "images": [],
+                "images": [
+                    img.image_url for img in original.post_images
+                ],
                 "author": original.author,
                 "likes_count": like_count,
                 "created_at": original.created_at,
                 "is_liked": is_liked,
                 "is_bookmarked": is_bookmarked,
-                "is_retweeted_by_me": is_retweeted_by_me,
+                "is_retweeted_by_me": True,
                 "original_post_id": None,
                 "original_post": None
             }
