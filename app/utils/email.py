@@ -7,14 +7,19 @@ from celery.exceptions import MaxRetriesExceededError
 from app.core.config import settings
 
 
+def debug_log(message: str) -> None:
+    """Print emails, codes and token links only when DEBUG=true."""
+    if settings.DEBUG:
+        print(f"[DEBUG] {message}", flush=True)
+
+
 @celery_app.task(
     name="send_registration_code",
     bind=True,
     max_retries=3
 )
 def send_registration_code(self, email: str, code: str):
-    if settings.DEBUG:
-        print(f"[DEBUG] Registration code for {email}: {code}", flush=True)
+    debug_log(f"Registration code for {email}: {code}")
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = "Your verification code"
@@ -35,13 +40,15 @@ def send_registration_code(self, email: str, code: str):
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
-        print(f"Code sent to {email}")
+        print("Verification code email sent")
+        debug_log(f"Code sent to {email}")
 
     except (smtplib.SMTPException, OSError) as exc:
         try:
             raise self.retry(exc=exc, countdown=10)
         except MaxRetriesExceededError:
-            print(f"Failed to send code to {email} after {self.max_retries} retries: {exc}")
+            print(f"Failed to send code after {self.max_retries} retries")
+            debug_log(f"{email}: {exc}")
 
 
 @celery_app.task(
@@ -84,13 +91,14 @@ The link is active for 10 minutes.
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
-        print(f"Mail was sent to {new_email}")
-        print(f"Verify link: {verify_url}")
+        print("Email change verification sent")
+        debug_log(f"Sent to {new_email}, verify link: {verify_url}")
     except (smtplib.SMTPException, OSError) as exc:
         try:
             raise self.retry(exc=exc, countdown=10)
         except MaxRetriesExceededError:
-            print(f"Error sending to {new_email}: {exc}")
+            print("Error sending email change verification")
+            debug_log(f"{new_email}: {exc}")
 
 
 @celery_app.task(
@@ -133,11 +141,12 @@ The link is active for 10 min.
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
             server.send_message(msg)
-        print(f"Mail was sent to {email}")
-        print(f"Reset link: {reset_url}")
+        print("Password reset email sent")
+        debug_log(f"Sent to {email}, reset link: {reset_url}")
 
     except (smtplib.SMTPException, OSError) as exc:
         try:
             raise self.retry(exc=exc, countdown=10)
         except MaxRetriesExceededError:
-            print(f"Error sending to {email}: {exc}")
+            print("Error sending password reset email")
+            debug_log(f"{email}: {exc}")

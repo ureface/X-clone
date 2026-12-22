@@ -2,7 +2,7 @@
 """add cascade delete to notifications
 
 Revision ID: 8c91e4c27b21
-Revises: ffde3fa48be0
+Revises: 2539141a7170
 Create Date: 2026-12-03 18:29:34.815662
 """
 
@@ -12,7 +12,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '8c91e4c27b21'
-down_revision: Union[str, None] = 'ffde3fa48be0'
+down_revision: Union[str, None] = '2539141a7170'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

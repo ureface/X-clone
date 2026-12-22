@@ -2,6 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from app.utils.log_redaction import install_log_redaction
 
 from app.api.routes import ai_chats, ai_messages, auth, feed, follows, likes, posts, users, bookmarks, comments, chats, chat_members, messages, notifications
 
@@ -11,6 +12,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+install_log_redaction()
 
 origins = [
     "http://localhost:8000",
