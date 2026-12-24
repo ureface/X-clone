@@ -72,7 +72,6 @@ def get_user_by_username(
 
     user_dict={
         "id": user.id,
-        "email": user.email,
         "username": user.username,
         "full_name": user.full_name,
         "bio": user.bio,
@@ -98,24 +97,22 @@ def get_user_retweets(
     if not user:
         raise NotFoundException("User")
 
-    retweets = post_crud.get_posts_by_user(db, user.id)
-
-    valid_retweets = [
-        retweet for retweet in retweets
-        if retweet.original_post
-    ]
+    valid_retweets = post_crud.get_retweets_by_user(db, user.id)
 
     original_ids = {
         retweet.original_post.id
         for retweet in valid_retweets
     }
 
-    like_counts = dict(
-        db.query(Like.post_id, func.count(Like.id))
-        .filter(Like.post_id.in_(original_ids))
-        .group_by(Like.post_id)
-        .all()
-    )
+    like_counts = {}
+
+    if original_ids:
+        like_counts = dict(
+            db.query(Like.post_id, func.count(Like.id))
+            .filter(Like.post_id.in_(original_ids))
+            .group_by(Like.post_id)
+            .all()
+        )
 
     liked = set()
     bookmarked = set()
