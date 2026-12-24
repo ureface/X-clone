@@ -45,7 +45,7 @@ def get_messages_by_chat(
     ai_chat_messages = ai_message_crud.get_messages_by_ai_chat(db, ai_chat_id)
     return ai_chat_messages
 
-@router.patch("/{ai_chat_id}/messages/{message_id}", response_model=List[AIMessageResponse], status_code=status.HTTP_200_OK)
+@router.patch("/{ai_chat_id}/messages/{message_id}", response_model=AIMessageResponse, status_code=status.HTTP_200_OK)
 def edit_message(
     ai_chat_id: int,
     message_id: int,
