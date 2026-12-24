@@ -73,16 +73,22 @@ def remove_chat_member(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    chat_member = chat_member_crud.get_chat_member(db, chat_id, current_user.id)
-    if not chat_member:
-        raise ForbiddenException("You are not a member of this chat")
-
     chat = chat_crud.get_chat_by_id(db, chat_id)
     if not chat:
         raise NotFoundException("Chat")
 
+    chat_member = chat_member_crud.get_chat_member(db, chat_id, current_user.id)
+    if not chat_member:
+        raise ForbiddenException("You are not a member of this chat")
+
+    if not chat_member.is_admin:
+        raise ForbiddenException("Only admins can remove members")
+
     target_member = chat_member_crud.get_chat_member(db, chat_id, user_id)
-    if target_member is not None and bool(target_member.is_admin):
+    if not target_member:
+        raise NotFoundException("Member")
+
+    if target_member.is_admin:
         admins = db.query(ChatMember).filter(
             ChatMember.chat_id == chat_id,
             ChatMember.is_admin.is_(True)
@@ -91,7 +97,7 @@ def remove_chat_member(
         if admins <= 1:
             raise ForbiddenException("Cannot remove the last admin")
 
-    if not chat_member_crud.remove_chat_member(db, chat_id, user_id):
+    if not chat_member_crud.remove_chat_member(db, chat_id, user_id, current_user.id):
         raise NotFoundException("Member")
 
     return None
