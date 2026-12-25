@@ -1,3 +1,5 @@
+from typing import List
+from app.schemas.post import PostResponse
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy  import func
@@ -56,7 +58,7 @@ async def unbookmark_post(
 
     return None
 
-@router.get("/bookmarks")
+@router.get("/bookmarks", response_model=List[PostResponse])
 def get_bookmarks(
     skip: int = 0,
     limit: int = 20,
