@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, DateTime, ForeignKey, Boolean, false
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from app.core.database import Base
@@ -13,6 +13,7 @@ class Chat(Base):
 
     only_admin_can_invite: Mapped[bool] = mapped_column(Boolean, default=False)
     only_admin_can_delete_other_messages: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_group: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     messages = relationship("Message", back_populates="chat", cascade="all, delete-orphan")
     members = relationship("ChatMember", back_populates="chat", cascade="all, delete-orphan")
