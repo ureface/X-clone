@@ -4,13 +4,12 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
 class UserBase(BaseModel):
-
-    email: EmailStr
     username: str = Field(..., min_length=3, max_length=50)
     full_name: Optional[str] = None
     bio: Optional[str] = Field(None, max_length=160)
 
 class UserCreate(UserBase):
+    email: EmailStr
     password: str = Field(..., min_length=8, max_length=72)
 
 class UserUpdate(BaseModel):
