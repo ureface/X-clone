@@ -19,7 +19,10 @@ def create_chat(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    new_chat = chat_crud.create_chat(db, current_user.id)
+    user_ids = set(chat_data.user_ids) - {current_user.id}
+    if len(user_ids) == 1:
+        return chat_crud.find_or_create_chat(db, current_user.id, user_ids.pop())
+    new_chat = chat_crud.create_chat(db, current_user.id, is_group=True)
     chat_member_crud.add_chat_member(db, new_chat.id, current_user.id, is_admin=True)
 
     for user_id in chat_data.user_ids:

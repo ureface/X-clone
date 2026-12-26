@@ -14,6 +14,7 @@ class ChatCreate(ChatBase):
 class ChatResponse(ChatBase):
     id: int
     created_at: datetime
+    is_group: bool
     messages: List[MessageResponse]
     members: List[ChatMemberResponse]
 

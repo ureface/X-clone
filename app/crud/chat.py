@@ -1,12 +1,13 @@
 from sqlalchemy.orm import Session
 from app.models.chat import Chat
 from app.models.chat_member import ChatMember
+from app.schemas.chat import ChatResponse
 from app.crud.chat_member import add_chat_member
 from typing import Optional, List
 
 
-def create_chat(db: Session, created_by: int) -> Chat:
-    chat = Chat(created_by=created_by)
+def create_chat(db: Session, created_by: int, is_group: bool = False) -> Chat:
+    chat = Chat(created_by=created_by, is_group=is_group)
     db.add(chat)
     db.commit()
     db.refresh(chat)
@@ -22,7 +23,7 @@ def find_or_create_chat(db: Session, current_user_id: int, other_user_id: int) -
     existing = (
         db.query(Chat)
         .join(ChatMember, ChatMember.chat_id == Chat.id)
-        .filter(ChatMember.user_id == current_user_id)
+        .filter(ChatMember.user_id == current_user_id, Chat.is_group.is_(False))
         .all()
     )
 
