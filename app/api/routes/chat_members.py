@@ -29,6 +29,9 @@ def add_chat_member(
     if not chat:
         raise NotFoundException("Chat")
 
+    if not chat.is_group:
+        raise ForbiddenException("Not allowed in a direct message")
+
     if bool(chat.only_admin_can_invite) and not bool(chat_member.is_admin):
         raise ForbiddenException("Only admins can invite new members")
 
@@ -77,11 +80,17 @@ def remove_chat_member(
     if not chat:
         raise NotFoundException("Chat")
 
+    if not chat.is_group:
+        raise ForbiddenException("Not allowed in a direct message")
+
     chat_member = chat_member_crud.get_chat_member(db, chat_id, current_user.id)
     if not chat_member:
         raise ForbiddenException("You are not a member of this chat")
 
-    if not chat_member.is_admin:
+    # if not chat_member.is_admin:
+    #     raise ForbiddenException("Only admins can remove members")
+
+    if user_id != current_user.id and not chat_member.is_admin:
         raise ForbiddenException("Only admins can remove members")
 
     target_member = chat_member_crud.get_chat_member(db, chat_id, user_id)

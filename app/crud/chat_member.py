@@ -30,12 +30,8 @@ def set_admin_status(db: Session, chat_id: int, user_id: int, is_admin: bool) ->
     db.refresh(member)
     return member
 
-def remove_chat_member(db: Session, chat_id: int, user_id: int, admin_id: int) -> bool:
-    admin = db.query(ChatMember).filter(ChatMember.chat_id == chat_id, ChatMember.user_id == admin_id, ChatMember.is_admin.is_(True)).first()
-    if not admin:
-        return False
-
-    member = db.query(ChatMember).filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user_id).first()
+def remove_chat_member(db: Session, chat_id: int, user_id: int) -> bool:
+    member = get_chat_member(db, chat_id, user_id)
     if not member:
         return False
 
