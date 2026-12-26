@@ -70,3 +70,7 @@ export const deleteMessage = async (
 ): Promise<void> => {
     await apiClient.delete(`/api/messages/${chatId}/${messageId}`);
 };
+
+export const leaveChat = async (chatId: number, userId: number): Promise<void> => {
+    await apiClient.delete(`/api/${chatId}/members/${userId}`);
+};

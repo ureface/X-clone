@@ -4,6 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import {
     getChats,
     getMessages,
+    leaveChat,
     deleteChat,
     deleteMessage,
     ChatResponse,
@@ -142,6 +143,20 @@ export const Chats: React.FC = () => {
         wsRef.current.send(content);
         setInput("");
         setReplyTo(null);
+    };
+
+    const handleLeaveChat = async () => {
+        if (!activeChat || !user || !window.confirm("Leave this chat?")) return;
+        try {
+            await leaveChat(activeChat.id, user.id);
+            wsRef.current?.close();
+            setChats((prev) => prev.filter((c) => c.id !== activeChat.id));
+            setActiveChat(null);
+            setMessages([]);
+            setShowMembers(false);
+        } catch (err: any) {
+            alert(err.response?.data?.detail || "Cannot leave this chat");
+        }
     };
 
     const handleDeleteMessage = async (messageId: number) => {
@@ -533,6 +548,9 @@ export const Chats: React.FC = () => {
                             )}
                         </div>
                     ))}
+                    <button className="chats-leave-btn" onClick={handleLeaveChat}>
+                        Leave chat
+                    </button>
                 </div>
             )}
 
