@@ -76,6 +76,25 @@ def get_posts_by_user(
         .all()
     )
 
+def get_retweets_by_user(
+    db: Session,
+    user_id: int,
+    skip: int = 0,
+    limit: int = 20
+) -> List[Post]:
+    return(
+        db.query(Post)
+        .options(*post_load_options())
+        .filter(
+            Post.author_id == user_id,
+            Post.original_post_id.isnot(None)
+        )
+        .order_by(desc(Post.created_at))
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
 def retweet_post(db: Session, original_post_id: int, user_id: int):
     original_post = get_post_by_id(db, original_post_id)
 
