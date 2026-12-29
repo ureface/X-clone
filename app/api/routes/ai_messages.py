@@ -10,6 +10,7 @@ from app.models.user import User
 from app.utils.exceptions import NotFoundException
 from typing import List
 
+
 router = APIRouter()
 
 
